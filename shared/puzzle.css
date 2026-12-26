@@ -27,6 +27,15 @@
   text-align: center;
 }
 
+#sound {
+  margin-right: 8px;
+}
+
+#sound[data-mode="on"] .off,
+#sound[data-mode="off"] .on {
+  display: none;
+}
+
 #play {
   display: flex;
   flex-direction: column;
@@ -173,9 +182,17 @@
   .tools button { height: 40px; margin-bottom: 5px; }
 }
 
-@media (max-width: 374px) {
-  .level { padding: 0 9px; font-size: 16px; }
+@media (max-width: 429px) {
+  .app h1 { margin-left: 7px; font-size: 18px; }
+  .level { padding: 0 10px; }
   .clock { min-width: 50px; margin: 0 4px; font-size: 16px; }
+  #sound { margin-right: 5px; }
+}
+
+/* The smallest phones have no room for the name of the game. */
+@media (max-width: 374px) {
+  .app h1 { display: none; }
+  .level { margin-left: auto; padding: 0 9px; font-size: 16px; }
   .tools button { margin: 0 2px; font-size: 15px; }
   .tools .icon { width: 18px; height: 18px; margin-right: 2px; }
 }

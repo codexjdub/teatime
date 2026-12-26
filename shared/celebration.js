@@ -121,9 +121,10 @@ export function prepareSound() {
 }
 
 // `squares` is where the solved puzzle is on the screen: [{ x, y, size, text }], from the middle
-// of each square. `honour` is what the player is called under the title. `onEnd` is called once, when the show is over or skipped; the lights go on
-// behind the closing message until `stop` is called.
-export function celebrate({ squares, honour, onEnd }) {
+// of each square. `honour` is what the player is called under the title. `onEnd` is called once,
+// when the show is over or skipped; the lights go on behind the closing message until `stop` is
+// called.
+export function celebrate({ squares, honour, isSilent, onEnd }) {
   const stage = document.createElement('div');
   stage.className = 'party';
   const canvas = document.createElement('canvas');
@@ -134,7 +135,7 @@ export function celebrate({ squares, honour, onEnd }) {
   document.body.appendChild(stage);
   skip.focus();
   const pen = canvas.getContext('2d');
-  const band = audio ? makeBand(audio) : null;
+  const band = audio && !isSilent ? makeBand(audio) : null;
   const play = (name, ...rest) => {
     if (band && audio.state === 'running') band[name](...rest);
   };
@@ -956,7 +957,7 @@ export function celebrate({ squares, honour, onEnd }) {
   });
   // Drawing stops by itself while the page is hidden; the sound has to be told.
   const hush = () => {
-    if (audio) (document.hidden ? audio.suspend() : audio.resume()).catch(() => {});
+    if (band) (document.hidden ? audio.suspend() : audio.resume()).catch(() => {});
   };
   document.addEventListener('visibilitychange', hush);
   return {

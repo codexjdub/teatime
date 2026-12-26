@@ -1,8 +1,9 @@
 import { goHome, isOpen, say } from '../shared/dialog.js';
 import { finish } from '../shared/finish.js';
 import { best, timeText } from '../shared/records.js';
+import { playMove, playSound } from '../shared/sounds.js';
 import { load, save } from '../shared/storage.js';
-import { LEVELS, PEERS, easiestSquare, isValidPuzzle, makePuzzle } from './logic.js';
+import { LEVELS, PEERS, UNITS, easiestSquare, isValidPuzzle, makePuzzle } from './logic.js';
 
 const HINTS = 3;
 const MOST_UNDO = 200;
@@ -179,12 +180,15 @@ function remember() {
   if (history.length > MOST_UNDO) history.shift();
 }
 
-function finishMove() {
+// `sound` is the sound of the move, and `square` the one it filled, if any.
+function finishMove(sound, square = null) {
   draw();
   if (!puzzle.solution.every((_, i) => isRight(i))) {
+    playMove(sound, square !== null && UNITS.some((unit) => unit.includes(square) && unit.every(isRight)));
     store();
     return;
   }
+  playSound(sound);
   running = false;
   const done = level;
   save('sudoku', { level });
@@ -215,12 +219,13 @@ function write(square, digit) {
   if (noting) {
     values[square] = 0;
     notes[square] ^= 1 << digit;
+    finishMove('note');
   } else {
     fill(square, digit);
     picked = null;
     aimed = isRight(square) ? null : square;
+    finishMove(isRight(square) ? 'place' : 'wrong', square);
   }
-  finishMove();
 }
 
 function tapDigit(digit) {
@@ -249,13 +254,13 @@ function clear() {
   remember();
   if (values[aimed]) values[aimed] = 0;
   else notes[aimed] = 0;
-  finishMove();
+  finishMove('back');
 }
 
 function undo() {
   if (!history.length) return;
   ({ values, notes } = history.pop());
-  finishMove();
+  finishMove('back');
 }
 
 function restart() {
@@ -263,7 +268,7 @@ function restart() {
   values = values.map((value, i) => (hinted.includes(i) ? value : 0));
   notes = nothing();
   aimed = picked = null;
-  finishMove();
+  finishMove('back');
 }
 
 // Fills in one right number for good: the chosen square, or the easiest one to work out.
@@ -279,7 +284,7 @@ function hint() {
   const element = squares[square];
   element.classList.add('hinted');
   element.addEventListener('animationend', () => element.classList.remove('hinted'), { once: true });
-  finishMove();
+  finishMove('hint', square);
 }
 
 /* Tapping. A tap counts when the finger lifts where it came down, however much it slides. */

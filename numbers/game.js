@@ -1,6 +1,7 @@
 import { goHome, isOpen, say } from '../shared/dialog.js';
 import { finish } from '../shared/finish.js';
 import { best, timeText } from '../shared/records.js';
+import { playMove, playSound } from '../shared/sounds.js';
 import { load, save } from '../shared/storage.js';
 import { LEVELS, isRight, isValidPuzzle, makePuzzle, shuffled } from './logic.js';
 
@@ -158,14 +159,18 @@ function draw() {
 
 /* Playing */
 
-function finishMove() {
+// `sound` is the sound of the move, and `before` the sums that were right before it.
+function finishMove(sound, before = null) {
   picked = null;
   aimed = null;
   draw();
-  if (rightSums().length < puzzle.sums.length) {
+  const right = rightSums();
+  if (right.length < puzzle.sums.length) {
+    playMove(sound, before !== null && right.some((sum) => !before.includes(sum)));
     store();
     return;
   }
+  playSound(sound);
   running = false;
   const done = level;
   save('numbers', { level });
@@ -185,11 +190,13 @@ function finishMove() {
 function moveTile(t, square) {
   const tile = tiles[t];
   if (tile.at === square) return;
+  const before = rightSums();
   history.push(tiles.map(({ at }) => at));
   const other = square === null ? null : tileAt(square);
   if (other) other.at = tile.at; // swaps places, or goes back under the grid
   tile.at = square;
-  finishMove();
+  if (square === null) finishMove('back');
+  else finishMove('place', before);
 }
 
 function tapTile(t) {
@@ -217,13 +224,13 @@ function tapSquare(square) {
 function undo() {
   if (!history.length) return;
   history.pop().forEach((at, t) => { tiles[t].at = at; });
-  finishMove();
+  finishMove('back');
 }
 
 function restart() {
   history.push(tiles.map(({ at }) => at));
   tiles.forEach((tile) => { if (!tile.locked) tile.at = null; });
-  finishMove();
+  finishMove('back');
 }
 
 function sort() {
@@ -244,6 +251,7 @@ function hint() {
   if (!wrong.length) return;
   const square = aimed !== null ? aimed : wrong.reduce((best, i) => (toGo(i) < toGo(best) ? i : best));
   const { value } = puzzle.numbers[square];
+  const before = rightSums();
   const fitting = tiles.filter((tile) => tile.value === value);
   const tile = fitting.find(({ at }) => at === null) || fitting.find(({ at }) => puzzle.numbers[at].value !== value);
   const other = tileAt(square);
@@ -252,7 +260,7 @@ function hint() {
   tile.locked = true;
   hints--;
   history = []; // a hint cannot be undone
-  finishMove();
+  finishMove('hint', before);
   const element = squares[square];
   element.classList.add('hinted');
   element.addEventListener('animationend', () => element.classList.remove('hinted'), { once: true });

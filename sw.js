@@ -20,6 +20,7 @@ const FILES = [
   'shared/finish.js',
   'shared/offline.js',
   'shared/records.js',
+  'shared/sounds.js',
   'shared/storage.js',
   'shared/version.js',
   'blocks/',

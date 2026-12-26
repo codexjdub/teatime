@@ -4,6 +4,7 @@
 import { celebrate, prepareSound } from './celebration.js';
 import { goHome, say } from './dialog.js';
 import { keepBest, timeText } from './records.js';
+import { isSoundOn, playSound } from './sounds.js';
 
 const middleOf = (element) => {
   const { left, top, width, height } = element.getBoundingClientRect();
@@ -22,6 +23,7 @@ export function finish({ record, level, seconds, isExpert, honour, elements, aga
     record: beaten,
   };
   if (!isExpert || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    playSound('finish', 0.65); // as the message opens
     setTimeout(say, 700, {
       title: '全部答對了！',
       text: `${level}，${time}`,
@@ -30,12 +32,13 @@ export function finish({ record, level, seconds, isExpert, honour, elements, aga
     });
     return;
   }
-  prepareSound();
+  if (isSoundOn()) prepareSound();
   setTimeout(() => {
     document.getElementById('app').inert = true;
     const party = celebrate({
       squares: elements.map(middleOf),
       honour,
+      isSilent: !isSoundOn(),
       onEnd: () => say({
         title: '專家級完成！',
         text: time,
