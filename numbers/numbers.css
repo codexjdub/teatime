@@ -64,18 +64,37 @@
 
 .square.blank {
   background: var(--blank);
-  color: var(--green-text);
+  color: var(--blue);
   cursor: pointer;
 }
 
+/* The player's own numbers lie on the grid as raised white tiles, so they look movable. */
 .square.filled {
-  background: #ecf5ec;
+  z-index: 0;
+  background: #e8f0ff;
+}
+
+.square.filled::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--cell) * 0.07);
+  right: calc(var(--cell) * 0.07);
+  bottom: calc(var(--cell) * 0.1);
+  left: calc(var(--cell) * 0.07);
+  z-index: -1;
+  border-radius: calc(var(--cell) * 0.18);
+  background: #fff;
+  box-shadow: 0 2px 0 var(--blue-shade);
 }
 
 /* A number given by a hint cannot be moved, so it looks like a printed one. */
 .square.fixed {
   background: var(--square);
   color: var(--text);
+}
+
+.square.fixed::before {
+  content: none;
 }
 
 .square.right {
@@ -122,10 +141,11 @@
 .tile {
   width: var(--tile);
   height: var(--tile);
-  border: 1.5px solid var(--green-line);
+  border: 1.5px solid var(--blue-line);
   border-radius: 7px;
-  background: var(--green);
-  color: var(--green-text);
+  background: #fff;
+  box-shadow: 0 2px 0 var(--blue-shade);
+  color: var(--blue);
   font: 700 calc(var(--tile) * 0.56)/1 var(--numbers);
   touch-action: none;
 }
@@ -143,7 +163,7 @@
 }
 
 .tile.picked {
-  background: #fff;
+  background: #dfe9ff;
   box-shadow: 0 0 0 3px #2f63c9;
 }
 

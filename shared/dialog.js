@@ -1,6 +1,8 @@
 // A message over the game. `buttons` is a list of [name, action]; `main` says which stands out,
 // and `look` can add a class for a different look.
 
+import { VERSION } from './version.js';
+
 let overlay = null;
 
 export const isOpen = () => overlay !== null;
@@ -17,10 +19,11 @@ export function say({ title, text = '', buttons, main = 0, look = '' }) {
   overlay = document.createElement('div');
   overlay.className = `overlay ${look}`;
   overlay.innerHTML = '<div class="note" role="dialog" aria-modal="true" aria-labelledby="note-title" tabindex="-1">'
-    + '<h2 id="note-title"></h2><p></p><div class="note-buttons"></div></div>';
+    + '<h2 id="note-title"></h2><p></p><div class="note-buttons"></div><small class="version"></small></div>';
   overlay.querySelector('h2').textContent = title;
   overlay.querySelector('p').textContent = text;
   overlay.querySelector('p').hidden = !text;
+  overlay.querySelector('.version').textContent = VERSION;
   buttons.forEach(([name, action], i) => {
     const button = document.createElement('button');
     button.type = 'button';

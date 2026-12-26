@@ -11,8 +11,9 @@
   --ink: #26315c;
   --text: #2b2b2b;
   --green: #d8eddf;
-  --green-line: #44705a;
-  --green-text: #1a7031;
+  --blue: #1457d9;
+  --blue-line: #6d8fd6;
+  --blue-shade: #9db6ea;
   --edge: #cbc5d6;
   --numbers: Arial, "Helvetica Neue", "Liberation Sans", sans-serif;
 }
@@ -165,6 +166,19 @@ button {
   font-weight: 500;
   line-height: 1.6;
   white-space: pre-line;
+}
+
+/* The version, under a message or the home page. */
+.version {
+  display: block;
+  margin-top: 16px;
+  color: #5b5570;
+  font: 500 16px/1.2 var(--numbers);
+  text-align: center;
+}
+
+.note .version {
+  margin-bottom: -8px;
 }
 
 .note-buttons {

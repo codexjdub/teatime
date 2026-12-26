@@ -54,6 +54,14 @@
   position: absolute;
 }
 
+#effects {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
 #board {
   box-sizing: content-box;
   border: 5px solid var(--frame);

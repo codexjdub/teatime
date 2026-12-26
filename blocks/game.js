@@ -1,6 +1,7 @@
 import { goHome, isOpen, say } from '../shared/dialog.js';
 import { load, save } from '../shared/storage.js';
 import { COLUMNS, ROWS, SHAPES, drop, eachBlock, isResting, isValidGame, land, landingPiece, lower, move, newGame, turn } from './logic.js';
+import { makeEffects } from './effects.js';
 import { nextSoundMode, playSound, setSoundMode, soundMode, startMusic, stopMusic } from './sounds.js';
 
 const COLOURS = ['#5aa777', '#f0b955', '#8f7bb8', '#d9826b', '#63b0b8', '#6d8fc7', '#c9a26a'];
@@ -19,6 +20,8 @@ const $ = (id) => document.getElementById(id);
 const play = $('play');
 const pads = document.querySelectorAll('.pad button');
 const sound = $('sound');
+const effects = makeEffects($('effects'));
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 let game;
 let speed = 'slow';
@@ -55,7 +58,7 @@ function draw() {
   for (let j = 1; j < ROWS; j++) { pen.moveTo(0, j * cell); pen.lineTo(COLUMNS * cell, j * cell); }
   pen.stroke();
   game.grid.forEach((row, y) => row.forEach((block, x) => {
-    if (block) drawBlock(pen, x * cell, y * cell, cell, COLOURS[block - 1]);
+    if (block) drawBlock(pen, x * cell, (y - effects.lift(y)) * cell, cell, COLOURS[block - 1]);
   }));
 
   const colour = COLOURS[game.piece.kind];
@@ -150,6 +153,7 @@ function layOut() {
   put($('board'), { left, top });
   boardPen = sizeCanvas($('board'), cell * COLUMNS, cell * ROWS);
   nextPen = sizeCanvas($('next'), nextCell * 4, nextCell * 2);
+  effects.layOut(width, height, { left: left + border / 2, top: top + border / 2, cell, columns: COLUMNS, rows: ROWS });
   draw();
 }
 
@@ -162,6 +166,7 @@ function begin(fresh) {
   fallen = rested = 0;
   finger = null;
   cleared = game.lines;
+  if (fresh) effects.stop();
   running = true;
   startMusic();
   store();
@@ -187,12 +192,22 @@ function afterLanding() {
   }
 }
 
+// Lands the piece with `land` or `drop`, and makes the rows it fills sparkle.
+function landWith(landing) {
+  const grid = game.grid.map((row) => row.slice());
+  eachBlock(landingPiece(game), (x, y) => { if (grid[y]) grid[y][x] = 1; });
+  const full = grid.map((_, y) => y).filter((y) => grid[y].every(Boolean));
+  const { score } = game;
+  landing(game);
+  if (full.length && !calm.matches) effects.start(full, game.score - score);
+}
+
 const ACTIONS = {
   left: () => { if (move(game, -1)) { rested = 0; playSound('move'); } },
   right: () => { if (move(game, 1)) { rested = 0; playSound('move'); } },
   turn: () => { if (turn(game)) { rested = 0; playSound('turn'); } },
   lower: () => { if (lower(game)) fallen = 0; },
-  drop: () => { drop(game); playSound('drop'); afterLanding(); },
+  drop: () => { landWith(drop); playSound('drop'); afterLanding(); },
 };
 
 function act(name) {
@@ -216,11 +231,15 @@ let before = 0;
 function tick(now) {
   const passed = Math.min(60, now - before);
   before = now;
-  if (running) {
+  if (effects.active()) {
+    effects.frame(passed / 1000);
+    draw();
+  }
+  if (running && !effects.holds()) {
     if (isResting(game)) {
       rested += passed;
       if (rested > SPEEDS[speed].settle) {
-        land(game);
+        landWith(land);
         playSound('land');
         afterLanding();
       }
