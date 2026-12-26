@@ -1,4 +1,5 @@
-// A message over the game. `buttons` is a list of [name, action]; `main` says which stands out.
+// A message over the game. `buttons` is a list of [name, action]; `main` says which stands out,
+// and `look` can add a class for a different look.
 
 let overlay = null;
 
@@ -11,10 +12,10 @@ export function close() {
   document.getElementById('app').inert = false;
 }
 
-export function say({ title, text = '', buttons, main = 0 }) {
+export function say({ title, text = '', buttons, main = 0, look = '' }) {
   close();
   overlay = document.createElement('div');
-  overlay.className = 'overlay';
+  overlay.className = `overlay ${look}`;
   overlay.innerHTML = '<div class="note" role="dialog" aria-modal="true" aria-labelledby="note-title" tabindex="-1">'
     + '<h2 id="note-title"></h2><p></p><div class="note-buttons"></div></div>';
   overlay.querySelector('h2').textContent = title;

@@ -24,6 +24,7 @@ const FILES = [
   'numbers/',
   'numbers/numbers.css',
   'numbers/game.js',
+  'numbers/celebration.js',
   'numbers/logic.js',
 ];
 

@@ -1,5 +1,6 @@
 import { goHome, isOpen, say } from '../shared/dialog.js';
 import { load, save } from '../shared/storage.js';
+import { celebrate, prepareSound } from './celebration.js';
 import { LEVELS, isRight, isValidPuzzle, makePuzzle, shuffled } from './logic.js';
 
 const HINTS = 3;
@@ -155,6 +156,23 @@ function draw() {
 
 /* Playing */
 
+function celebrateExpert(time) {
+  const middles = [...signs, ...squares].map((element) => {
+    const { left, top, width, height } = element.getBoundingClientRect();
+    return { x: left + width / 2, y: top + height / 2, size: width, text: element.textContent };
+  });
+  $('app').inert = true;
+  const party = celebrate({
+    squares: middles,
+    onEnd: () => say({
+      title: '專家級完成！',
+      text: `用時 ${time}`,
+      buttons: [['再玩一局', () => { party.stop(); newPuzzle('expert'); }], ['返回主頁', goHome]],
+      look: 'festive',
+    }),
+  });
+}
+
 function finishMove() {
   picked = null;
   aimed = null;
@@ -166,6 +184,12 @@ function finishMove() {
   running = false;
   const time = clockText();
   const done = level;
+  save('numbers', { level });
+  if (done === 'expert' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    prepareSound();
+    setTimeout(celebrateExpert, 400, time);
+    return;
+  }
   setTimeout(() => {
     say({
       title: '全部答對了！',
@@ -173,7 +197,6 @@ function finishMove() {
       buttons: [['再玩一局', () => newPuzzle(done)], ['換難度', chooseLevel], ['返回主頁', goHome]],
     });
   }, 700);
-  save('numbers', { level });
 }
 
 // Moves a tile to a square, or back under the grid when `square` is null.
