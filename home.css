@@ -1,97 +1,94 @@
 body {
   display: flex;
   flex-direction: column;
-  min-height: 100%;
   height: auto;
-}
-
-.awning {
-  flex: none;
-  height: calc(72px + env(safe-area-inset-top));
-  background: repeating-linear-gradient(90deg, var(--red) 0 44px, var(--cream) 44px 88px);
-  border-bottom: 8px solid var(--deep-red);
+  min-height: 100%;
+  padding: calc(14px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
 }
 
 main {
   flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   width: 100%;
-  max-width: 760px;
+  max-width: 1000px;
   margin: 0 auto;
-  padding: 36px 20px 40px;
+  padding: 34px 16px 30px;
+  border-radius: 22px;
+  background: var(--paper);
   text-align: center;
 }
 
 h1 {
-  color: var(--deep-red);
-  font-family: var(--serif);
-  font-size: 72px;
-  font-weight: 900;
-  line-height: 1.15;
+  font-size: 56px;
+  line-height: 1.2;
 }
 
 .greeting {
-  margin: 8px 0 32px;
-  font-size: 26px;
+  margin: 4px 0 28px;
+  color: var(--text);
+  font-size: 23px;
+  font-weight: 500;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .game {
-  display: block;
-  max-width: 440px;
-  margin: 0 auto 24px;
-  padding: 30px 20px 26px;
-  border: 5px solid var(--red);
-  border-radius: 24px;
-  background: var(--cream);
+  flex: 1 1 280px;
+  max-width: 390px;
+  margin: 9px;
+  padding: 24px 14px 20px;
+  border: 2px solid var(--edge);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 5px 0 var(--edge);
   text-decoration: none;
-  box-shadow: 0 6px 0 rgba(58, 35, 32, 0.3);
 }
 
 .game:active {
   transform: translateY(4px);
-  box-shadow: 0 2px 0 rgba(58, 35, 32, 0.3);
+  box-shadow: 0 1px 0 var(--edge);
 }
 
-.tiles {
-  display: flex;
-  justify-content: center;
-  height: 104px;
-  margin-bottom: 24px;
+.art {
+  display: block;
+  width: 210px;
+  height: 105px;
+  margin: 0 auto 14px;
 }
 
-.tile {
-  width: 72px;
-  height: 96px;
-  margin: 0 5px;
+.name,
+.about {
+  display: block;
 }
 
 .name {
-  display: block;
-  color: var(--deep-red);
-  font-family: var(--serif);
-  font-size: 44px;
-  font-weight: 900;
-  line-height: 1.3;
+  font-size: 33px;
+  line-height: 1.35;
 }
 
 .about {
-  display: block;
-  margin-top: 4px;
-  font-size: 23px;
+  margin-top: 2px;
+  color: var(--text);
+  font-size: 19px;
+  font-weight: 500;
 }
 
-.floor {
-  flex: none;
-  height: calc(84px + env(safe-area-inset-bottom));
-  border-top: 6px solid var(--deep-red);
-  background: var(--floor);
+@media (min-width: 700px) {
+  main { padding: 60px 30px 64px; }
+  h1 { font-size: 78px; }
+  .greeting { margin-bottom: 42px; font-size: 28px; }
 }
 
-/* Phone held sideways */
-@media (orientation: landscape) and (max-height: 520px) {
-  .awning { height: 34px; }
-  main { padding: 14px 20px; }
-  h1 { font-size: 48px; }
-  .greeting { margin-bottom: 14px; }
-  .game { padding: 16px 20px 14px; }
-  .floor { height: 34px; }
+@media (max-width: 599px) {
+  main { padding: 22px 6px 18px; }
+  h1 { font-size: 46px; }
+  .greeting { margin-bottom: 12px; }
+  .game { padding: 14px 10px 13px; }
+  .art { width: 170px; height: 85px; margin-bottom: 8px; }
 }

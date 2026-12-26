@@ -1,0 +1,117 @@
+.speeds {
+  display: flex;
+  margin-right: 8px;
+  padding: 3px;
+  border-radius: 22px;
+  background: #c9c5d6;
+}
+
+.speeds button {
+  width: 37px;
+  height: 38px;
+  border-radius: 19px;
+  background: none;
+  font-size: 17px;
+}
+
+.speeds button[aria-pressed="true"] {
+  background: #fff;
+}
+
+/* game.js places everything inside the play area to suit its size. */
+#play {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+}
+
+#board,
+.box,
+.pad,
+.tips {
+  position: absolute;
+}
+
+#board {
+  box-sizing: content-box;
+  border: 5px solid var(--frame);
+  border-radius: 9px;
+}
+
+.box {
+  padding: 7px 3px;
+  border: 2px solid var(--frame);
+  border-radius: 13px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 16px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.box b {
+  display: block;
+  color: var(--ink);
+  font: 700 25px/1.25 var(--numbers);
+}
+
+#next {
+  display: block;
+  margin: 5px auto 0;
+}
+
+.tips {
+  color: var(--square-line);
+  font-size: 18px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.tips span {
+  display: block;
+  margin: 7px 0;
+  white-space: nowrap;
+}
+
+.pad {
+  display: flex;
+}
+
+.pad button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--edge);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 4px 0 var(--edge);
+  font-size: 18px;
+  line-height: 1.1;
+  touch-action: none;
+}
+
+.pad button + button {
+  margin-left: 10px;
+}
+
+.pad .icon {
+  width: 36px;
+  height: 36px;
+  margin-bottom: 2px;
+}
+
+.pad button.pressed {
+  background: var(--green);
+  box-shadow: 0 1px 0 var(--edge);
+  transform: translateY(3px);
+}
+
+@media (min-width: 700px) and (min-height: 600px) {
+  .speeds { margin-right: 14px; }
+  .speeds button { width: 56px; height: 42px; font-size: 20px; }
+}
+
+@media (max-width: 359px) {
+  .speeds button { width: 32px; }
+}

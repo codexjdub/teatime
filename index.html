@@ -5,29 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>下午茶</title>
   <meta name="description" content="輕鬆小遊戲">
-  <meta name="theme-color" content="#c8372f">
+  <meta name="theme-color" content="#dcd9e6">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <meta name="apple-mobile-web-app-title" content="下午茶">
-  <link rel="stylesheet" href="shared/cafe.css">
+  <link rel="stylesheet" href="shared/style.css">
   <link rel="stylesheet" href="home.css">
 </head>
 <body>
-  <div class="awning"></div>
   <main>
     <h1>下午茶</h1>
     <p class="greeting">今天玩甚麼？</p>
     <nav>
-      <a class="game" href="mahjong/">
-        <span class="tiles" data-tiles="c2 z5 c1"></span>
-        <span class="name">麻雀配對</span>
-        <span class="about">找出兩隻一樣的牌</span>
+      <a class="game" href="blocks/">
+        <svg class="art" viewBox="0 0 200 100" aria-hidden="true">
+          <g fill="#8f7bb8"><path d="M81 6h26v26H81zM53 34h26v26H53zM81 34h26v26H81zM109 34h26v26h-26z"/></g>
+          <g fill="#5aa777"><path d="M11 72h26v26H11zM39 72h26v26H39z"/></g>
+          <g fill="#f0b955"><path d="M67 72h26v26H67zM95 72h26v26H95z"/></g>
+          <g fill="#6d8fc7"><path d="M123 72h26v26h-26zM151 72h26v26h-26zM151 44h26v26h-26z"/></g>
+        </svg>
+        <span class="name">俄羅斯方塊</span>
+        <span class="about">排滿一行就會消去</span>
+      </a>
+      <a class="game" href="numbers/">
+        <svg class="art" viewBox="0 0 200 100" aria-hidden="true">
+          <g stroke="#6b5a3c" stroke-width="1.5">
+            <path fill="#f4c97a" d="M10 30h36v36H10zM46 30h36v36H46zM118 30h36v36h-36zM154 30h36v36h-36z"/>
+            <path fill="#d8eddf" d="M82 30h36v36H82z"/>
+          </g>
+          <g font-family="Arial, Liberation Sans, sans-serif" font-size="25" font-weight="700" text-anchor="middle" fill="#2b2b2b">
+            <text x="28" y="57">6</text><text x="64" y="57">×</text><text x="136" y="57">=</text><text x="172" y="57">42</text>
+            <text x="100" y="57" fill="#1a7031">7</text>
+          </g>
+        </svg>
+        <span class="name">數學填字</span>
+        <span class="about">填上數字，令算式正確</span>
       </a>
     </nav>
   </main>
-  <div class="floor"></div>
-  <script type="module" src="home.js"></script>
   <script type="module" src="shared/offline.js"></script>
 </body>
 </html>

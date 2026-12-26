@@ -1,27 +1,30 @@
 // Keeps the games playable offline. The newest files are used when there is a
 // connection, and the saved copies when there is none or it is too slow.
 
-const CACHE = 'teatime-v1';
+const CACHE = 'teatime-v2';
 const SLOW_MS = 3000;
 
 // Add the files of each new game here.
 const FILES = [
   './',
+  'home.css',
   'manifest.webmanifest',
   'icons/icon.svg',
   'icons/icon-180.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
-  'home.css',
-  'home.js',
-  'shared/cafe.css',
+  'shared/style.css',
+  'shared/dialog.js',
   'shared/offline.js',
-  'shared/fonts/tile-serif.woff2',
-  'mahjong/',
-  'mahjong/mahjong.css',
-  'mahjong/game.js',
-  'mahjong/logic.js',
-  'mahjong/tiles.js',
+  'shared/storage.js',
+  'blocks/',
+  'blocks/blocks.css',
+  'blocks/game.js',
+  'blocks/logic.js',
+  'numbers/',
+  'numbers/numbers.css',
+  'numbers/game.js',
+  'numbers/logic.js',
 ];
 
 self.addEventListener('install', (event) => {
