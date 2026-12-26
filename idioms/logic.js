@@ -35,18 +35,22 @@ export const SIZES = {
 // Puzzles of the first edition, before v12, were easier. Their times are kept apart.
 export const EDITION = 2;
 
+const WAYS = 8; // tries with one layout
+const REST = 0.6; // the share of idioms that rest because they were used lately
 const EFFORT = 1000; // steps before a puzzle counts as too hard to check
 
 const ALL = Object.keys(IDIOMS);
 const KNOWN = [...ALL, ...OTHERS]; // every idiom the game accepts
 const IS_KNOWN = new Set(KNOWN);
 
-// The known idioms with a character in a place: KNOWN_AT[place][character]
-const KNOWN_AT = [0, 1, 2, 3].map((place) => {
+// The idioms of a list with a character in a place: byPlace(list)[place][character]
+const byPlace = (list) => [0, 1, 2, 3].map((place) => {
   const found = {};
-  KNOWN.forEach((idiom) => { (found[idiom[place]] = found[idiom[place]] || []).push(idiom); });
+  list.forEach((idiom) => { (found[idiom[place]] = found[idiom[place]] || []).push(idiom); });
   return found;
 });
+const ALL_AT = byPlace(ALL);
+const KNOWN_AT = byPlace(KNOWN);
 
 // Where each character can be found: { character: [[idiom, place], …] }
 const PLACES = {};
@@ -67,10 +71,12 @@ const squaresOf = ({ idiom, x, y, down }) => [...idiom].map((character, i) => ({
   character,
 }));
 
-// Crosses idioms from `pool`, a Set, at characters they share. Gives { cells, placed, left, top, width, height }, or
-// null when it gets stuck.
+const keyOf = (x, y) => (x + 50) * 100 + y + 50; // idioms spread at most 10 squares either way
+
+// Crosses idioms from `pool`, a Map of idioms and how welcome they are, from 0 to 1, at characters
+// they share. Gives { cells, placed, left, top, right, bottom }, or null when it gets stuck.
 function layOut(count, { across, down: most }, pool, random) {
-  const cells = new Map(); // 'x,y' → character
+  const cells = new Map(); // keyOf(x, y) → { x, y, character }
   const placed = [];
   let edges = { left: 0, top: 0, right: 0, bottom: 0 };
 
@@ -78,12 +84,12 @@ function layOut(count, { across, down: most }, pool, random) {
   const tryOut = (place) => {
     const { x, y, down } = place;
     const [dx, dy] = down ? [0, 1] : [1, 0];
-    const at = (column, row) => cells.get(`${column},${row}`);
+    const at = (column, row) => cells.get(keyOf(column, row));
     if (at(x - dx, y - dy) || at(x + 4 * dx, y + 4 * dy)) return null;
     const fits = squaresOf(place).every((square) => {
       const here = at(square.x, square.y);
       // Away from a crossing, nothing may touch its sides.
-      return here ? here === square.character : !at(square.x + dy, square.y + dx) && !at(square.x - dy, square.y - dx);
+      return here ? here.character === square.character : !at(square.x + dy, square.y + dx) && !at(square.x - dy, square.y - dx);
     });
     if (!fits) return null;
     const next = {
@@ -96,11 +102,12 @@ function layOut(count, { across, down: most }, pool, random) {
   };
   const put = (place) => {
     edges = tryOut(place);
-    squaresOf(place).forEach(({ x, y, character }) => cells.set(`${x},${y}`, character));
+    squaresOf(place).forEach((square) => cells.set(keyOf(square.x, square.y), square));
     placed.push(place);
   };
 
-  put({ idiom: pick([...pool], random), x: 0, y: 0, down: random() < 0.5 });
+  const wanted = shuffled([...pool.keys()], random).slice(0, 5).reduce((best, idiom) => (pool.get(idiom) > pool.get(best) ? idiom : best));
+  put({ idiom: wanted, x: 0, y: 0, down: random() < 0.5 });
   while (placed.length < count) {
     const used = new Set(placed.map(({ idiom }) => idiom));
     const choices = placed.flatMap((place) => squaresOf(place).flatMap(({ x, y, character }) => PLACES[character]
@@ -109,8 +116,8 @@ function layOut(count, { across, down: most }, pool, random) {
       .filter(tryOut);
     if (!choices.length) return null;
     // Idioms that cross more than one other make a better puzzle.
-    const crossings = (place) => squaresOf(place).filter(({ x, y }) => cells.has(`${x},${y}`)).length;
-    const ranked = choices.map((place) => ({ place, rank: crossings(place) + random() }));
+    const crossings = (place) => squaresOf(place).filter(({ x, y }) => cells.has(keyOf(x, y))).length;
+    const ranked = choices.map((place) => ({ place, rank: crossings(place) + random() + pool.get(place.idiom) }));
     put(ranked.reduce((best, choice) => (choice.rank > best.rank ? choice : best)).place);
   }
   return { cells, placed, ...edges };
@@ -189,8 +196,9 @@ export function countAnswers(puzzle, wanted = 2) {
 
 /* Making */
 
-// Takes characters away until every idiom misses as many as the level wants.
+// Takes characters away until every idiom misses as many as the level wants. Starts from none missing.
 function chooseBlanks({ numbers, sums }, { blanks: [fewest, most], empty }, random) {
+  numbers.forEach((number) => { number.given = true; });
   const blanksIn = ({ at }) => at.filter((square) => !numbers[square].given).length;
   const order = shuffled(sums, random);
   const mostIn = (sum) => (order.indexOf(sum) < empty ? 4 : most);
@@ -207,13 +215,24 @@ function chooseBlanks({ numbers, sums }, { blanks: [fewest, most], empty }, rand
 // another of the game's idioms to fit somewhere.
 function addExtras(puzzle, count, tricky, random) {
   const loose = looseIn(puzzle);
-  const wanted = !tricky ? [] : puzzle.sums.flatMap(({ at }) => {
-    const blank = at.map((square) => (puzzle.numbers[square].given ? puzzle.numbers[square].value : ''));
-    return ALL.filter((idiom) => blank.every((written, i) => !written || written === idiom[i]))
-      .map((idiom) => [...new Set([...idiom].filter((character, i) => !blank[i]))]);
-  });
+  puzzle.extras = [];
+  const lacking = []; // the characters that an idiom lacks to fit somewhere, at most two
+  if (tricky) {
+    puzzle.sums.forEach(({ at }) => {
+      const written = at.map((square) => (puzzle.numbers[square].given ? puzzle.numbers[square].value : ''));
+      const place = written.findIndex(Boolean);
+      (place < 0 ? ALL : ALL_AT[place][written[place]] || []).forEach((idiom) => {
+        const missing = [];
+        for (let i = 0; i < 4 && missing.length < 3; i++) {
+          if (written[i] && written[i] !== idiom[i]) return;
+          if (!written[i] && !loose[idiom[i]] && !missing.includes(idiom[i])) missing.push(idiom[i]);
+        }
+        if (missing.length === 1 || missing.length === 2) lacking.push(missing);
+      });
+    });
+  }
   while (puzzle.extras.length < count) {
-    const near = wanted.map((characters) => characters.filter((character) => !loose[character])).filter(({ length }) => length === 1);
+    const near = lacking.map((characters) => characters.filter((character) => !loose[character])).filter(({ length }) => length === 1);
     const extra = near.length ? pick(near, random)[0] : pick([...pick(ALL, random)], random);
     if (!loose[extra]) {
       loose[extra] = 1;
@@ -222,10 +241,27 @@ function addExtras(puzzle, count, tricky, random) {
   }
 }
 
-export function makePuzzle(level, size, random = Math.random) {
+// The idioms to choose from. Those of the latest puzzles rest, and the longer ago one was used, the
+// more welcome it is. `recent` lists the idioms used before, the latest last.
+function choosePool(names, recent, rest) {
+  const place = new Map(recent.map((idiom, i) => [idiom, i]));
+  const used = names.filter((idiom) => place.has(idiom)).sort((a, b) => place.get(b) - place.get(a));
+  const resting = Math.min(used.length, Math.floor(names.length * rest));
+  const pool = new Map(names.map((idiom) => [idiom, 1]));
+  used.forEach((idiom, i) => (i < resting ? pool.delete(idiom) : pool.set(idiom, i / names.length)));
+  return pool;
+}
+
+export function makePuzzle(level, size, recent = [], random = Math.random) {
   const { idioms, extras, tricky, sure, rare } = LEVELS[level];
-  const pool = new Set(rare ? ALL : Object.keys(COMMON));
-  for (;;) {
+  const names = rare ? ALL : Object.keys(COMMON);
+  let rest = REST;
+  let pool = choosePool(names, recent, rest);
+  for (let tries = 1; ; tries++) {
+    if (tries % 50 === 0) { // too few left to choose from
+      rest *= 0.8;
+      pool = choosePool(names, recent, rest);
+    }
     const crossword = layOut(idioms[size], SIZES[size], pool, random);
     if (!crossword) continue;
     const { cells, placed, left, top, right, bottom } = crossword;
@@ -235,20 +271,20 @@ export function makePuzzle(level, size, random = Math.random) {
       edition: EDITION,
       width: right - left + 1,
       height: bottom - top + 1,
-      numbers: keys.map((key) => {
-        const [x, y] = key.split(',').map(Number);
-        return { x: x - left, y: y - top, value: cells.get(key), given: true };
-      }),
+      numbers: [...cells.values()].map(({ x, y, character }) => ({ x: x - left, y: y - top, value: character, given: true })),
       signs: [],
-      sums: placed.map((place) => ({ at: squaresOf(place).map(({ x, y }) => keys.indexOf(`${x},${y}`)), ops: [], signs: [] })),
+      sums: placed.map((place) => ({ at: squaresOf(place).map(({ x, y }) => keys.indexOf(keyOf(x, y))), ops: [], signs: [] })),
       extras: [],
     };
-    chooseBlanks(puzzle, LEVELS[level], random);
-    if (puzzle.numbers.filter(({ given }) => !given).length + extras[size] > SIZES[size].loose) continue;
-    if (puzzle.sums.some(({ at }) => at.every((square) => puzzle.numbers[square].given))) continue;
-    addExtras(puzzle, extras[size], tricky, random);
-    const obvious = firstSight(puzzle).filter(({ length }) => length === 1).length;
-    if (obvious <= sure * puzzle.sums.length && countAnswers(puzzle) === 1) return puzzle;
+    // Laying out takes the longest, so try more than one way to take characters away.
+    for (let ways = 0; ways < WAYS; ways++) {
+      chooseBlanks(puzzle, LEVELS[level], random);
+      const blanks = puzzle.numbers.filter(({ given }) => !given).length;
+      if (blanks + extras[size] > SIZES[size].loose || puzzle.sums.some(({ at }) => at.every((square) => puzzle.numbers[square].given))) continue;
+      addExtras(puzzle, extras[size], tricky, random);
+      const obvious = firstSight(puzzle).filter(({ length }) => length === 1).length;
+      if (obvious <= sure * puzzle.sums.length && countAnswers(puzzle) === 1) return puzzle;
+    }
   }
 }
 

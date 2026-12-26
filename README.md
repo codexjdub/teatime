@@ -7,7 +7,7 @@ Small, unhurried browser games in Traditional Chinese, made for tablets and phon
 | 俄羅斯方塊 | `blocks/` | Falling blocks. Move them by finger or with the buttons. There are four speeds, from very slow to fast, and the speed never changes by itself. Soft sound effects and the folk song 茉莉花, which can be turned off. |
 | 數學填字 | `numbers/` | A crossword of sums. Place the loose numbers so that every sum is right. Four levels, and every puzzle has exactly one answer. Finishing the hardest level sets off a big show. Soft wooden sounds, which can be turned off. |
 | 數獨 | `sudoku/` | Sudoku. A wrong number turns red at once. Four levels, and every puzzle has exactly one answer that can be worked out without guessing. The two harder levels have small notes, and the hardest ends with the same big show. The same soft sounds. |
-| 成語填字 | `idioms/` | A crossword of four-character idioms. Place the loose characters so that every idiom is right; each finished idiom shows its meaning. Four levels, and every puzzle has exactly one answer. The harder the level, the fewer characters are printed and the more loose ones only seem to fit. The same show and sounds. |
+| 成語填字 | `idioms/` | A crossword of four-character idioms. Place the loose characters so that every idiom is right; each finished idiom shows its meaning. Four levels, and every puzzle has exactly one answer. The harder the level, the fewer characters are printed and the more loose ones only seem to fit. Idioms used lately rest for a while. The same show and sounds. |
 
 ## Running it
 
@@ -31,7 +31,7 @@ npm test
 - `blocks/game.js`, `sudoku/game.js`: drawing, touch and buttons
 - `shared/crossword.js`, `shared/crossword.css`: the same for 數學填字 and 成語填字, which play alike; their `game.js` files only say what differs
 - `idioms/list.js`: the idioms and their meanings
-- `idioms/others.js`: about 3,600 other real idioms, which the game accepts but never asks for; made by `tools/others.mjs`
+- `idioms/others.js`: about 5,400 other real idioms, which the game accepts but never asks for; made by `tools/others.mjs`
 - `fonts/`: the brush font, cut down to the characters in that list, and its licence
 - `shared/records.js`: the best score and the fastest times, kept on the device
 - `shared/version.js`: the version shown on the home page and in messages; change it with every update

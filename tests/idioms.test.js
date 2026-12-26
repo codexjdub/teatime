@@ -17,12 +17,13 @@ function seeded(seed) {
 }
 
 const puzzles = Object.keys(LEVELS).flatMap((level) => Object.keys(SIZES)
-  .flatMap((size) => Array.from({ length: 40 }, (_, i) => ({ level, size, puzzle: makePuzzle(level, size, seeded(i * 7919 + 1)) }))));
+  .flatMap((size) => Array.from({ length: 40 }, (_, i) => ({ level, size, puzzle: makePuzzle(level, size, [], seeded(i * 7919 + 1)) }))));
+const idiomsIn = ({ numbers, sums }) => sums.map(({ at }) => at.map((i) => numbers[i].value).join(''));
 const blanksIn = (puzzle) => puzzle.numbers.filter(({ given }) => !given).length;
 
 test('every idiom has four Chinese characters and a short meaning', () => {
   const list = Object.entries(IDIOMS);
-  assert.ok(list.length >= 300);
+  assert.equal(list.length, 600);
   for (const [idiom, meaning] of list) {
     assert.match(idiom, /^[\u4e00-\u9fff]{4}$/, idiom);
     assert.match(meaning, /^[\u4e00-\u9fff，；]{2,14}$/, `${idiom} ${meaning}`);
@@ -67,7 +68,7 @@ test('puzzles suit their level and fit the screen', () => {
     assert.equal(puzzle.sums.length, idioms[size]);
     assert.equal(puzzle.extras.length, extras[size]);
     assert.ok(firstSight(puzzle).filter(({ length }) => length === 1).length <= sure * idioms[size]);
-    assert.ok(rare || puzzle.sums.every(({ at }) => COMMON[at.map((i) => puzzle.numbers[i].value).join('')]));
+    assert.ok(rare || idiomsIn(puzzle).every((idiom) => COMMON[idiom]));
     assert.ok(puzzle.width <= SIZES[size].across && puzzle.height <= SIZES[size].down);
     assert.ok(blanksIn(puzzle) + extras[size] <= SIZES[size].loose);
     const missingIn = puzzle.sums.map(({ at }) => at.filter((i) => !puzzle.numbers[i].given).length);
@@ -99,8 +100,29 @@ test('the harder levels leave more to think about', () => {
 
 test('less common idioms come up at the harder levels', () => {
   const words = (level) => puzzles.filter((one) => one.level === level)
-    .flatMap(({ puzzle }) => puzzle.sums.map(({ at }) => at.map((i) => puzzle.numbers[i].value).join('')));
+    .flatMap(({ puzzle }) => idiomsIn(puzzle));
   assert.ok(words('hard').some((idiom) => RARE[idiom]) && words('expert').some((idiom) => RARE[idiom]));
+});
+
+test('idioms rest after they are used', () => {
+  for (const level of Object.keys(LEVELS)) {
+    let recent = [];
+    const history = [];
+    const random = seeded(5);
+    for (let i = 0; i < 40; i++) {
+      const used = idiomsIn(makePuzzle(level, 'small', recent, random));
+      recent = [...recent.filter((idiom) => !used.includes(idiom)), ...used];
+      history.push(used);
+    }
+    // Hardly any come back within ten puzzles.
+    const back = history.flatMap((used, i) => used.filter((idiom) => history.slice(Math.max(0, i - 10), i).flat().includes(idiom)));
+    assert.ok(back.length <= 3, `${level}: ${back}`);
+    assert.ok(new Set(history.flat()).size > history.flat().length * 0.9);
+  }
+});
+
+test('a puzzle can be made when every idiom was used lately', () => {
+  assert.equal(makePuzzle('easy', 'small', Object.keys(IDIOMS), seeded(3)).sums.length, LEVELS.easy.idioms.small);
 });
 
 test('puzzles differ', () => {

@@ -6,10 +6,12 @@ import { Converter } from 'opencc-js';
 import { IDIOMS } from '../idioms/list.js';
 
 const [, , dictionary] = process.argv;
-const toHongKong = Converter({ from: 'cn', to: 'hk' });
+// Some characters are written in more than one way, so take the forms of Hong Kong and Taiwan.
+const converters = ['hk', 'tw'].map((to) => Converter({ from: 'cn', to }));
+const MISSING = ['一心二用', '天高氣爽']; // real, but not in the dictionary
 const characters = new Set(Object.keys(IDIOMS).join(''));
-const words = JSON.parse(readFileSync(dictionary, 'utf8')).map(({ word }) => toHongKong(word));
-const others = [...new Set(words)].filter((word) => /^[\u4e00-\u9fff]{4}$/.test(word)
+const words = JSON.parse(readFileSync(dictionary, 'utf8')).flatMap(({ word }) => converters.map((convert) => convert(word)));
+const others = [...new Set([...words, ...MISSING])].filter((word) => /^[\u4e00-\u9fff]{4}$/.test(word)
   && !IDIOMS[word] && [...word].every((character) => characters.has(character)));
 
 const file = new URL('../idioms/others.js', import.meta.url);
