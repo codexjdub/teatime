@@ -79,13 +79,22 @@ nav {
   font-weight: 500;
 }
 
-/* Three games side by side on a tablet */
+/* Two by two on a tablet, or side by side when it is wide */
 @media (min-width: 700px) {
   main { padding: 60px 16px 64px; }
-  .game { flex-basis: 210px; margin: 8px; padding: 22px 8px 20px; }
+  nav { width: 100%; max-width: 660px; margin: 0 auto; }
+  .game { flex-basis: 260px; margin: 8px; padding: 22px 8px 20px; }
   .art { width: 190px; height: 95px; }
   h1 { font-size: 78px; }
   .greeting { margin-bottom: 42px; font-size: 28px; }
+}
+
+@media (min-width: 1000px) {
+  nav { max-width: none; }
+  .game { flex-basis: 190px; }
+  .art { width: 160px; height: 80px; }
+  .name { font-size: 29px; }
+  .about { font-size: 17px; }
 }
 
 @media (max-width: 599px) {

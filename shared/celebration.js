@@ -6,6 +6,8 @@ const GOLDS = ['#fff3b0', '#ffd84d', '#f7a928'];
 const FONT = '"PingFang HK", "PingFang TC", "Noto Sans HK", "Noto Sans CJK HK", "Microsoft JhengHei", sans-serif';
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
+// Numbers and characters fly about as gold tiles; signs do not.
+const isTile = (text) => /[\d\u4e00-\u9fff]/.test(text);
 const clamp = (n) => Math.max(0, Math.min(1, n));
 const easeIn = (n) => n * n * n;
 const bounce = (n) => {
@@ -312,7 +314,7 @@ export function celebrate({ squares, honour, isSilent, onEnd }) {
     pen.fillStyle = '#9c1f12';
     pen.textAlign = 'center';
     pen.textBaseline = 'middle';
-    pen.font = `700 ${size * (String(text).length > 2 ? 0.42 : 0.56)}px Arial, sans-serif`;
+    pen.font = `700 ${size * (String(text).length > 2 ? 0.42 : 0.56)}px ${/\d/.test(text) ? 'Arial, sans-serif' : FONT}`;
     pen.fillText(text, 0, size * 0.04);
     pen.restore();
   }
@@ -471,7 +473,7 @@ export function celebrate({ squares, honour, isSilent, onEnd }) {
   /* The dragon chases a pearl along a looping path. Its body is the solved numbers. */
   function startDragon() {
     const body = squares
-      .filter(({ text }) => /\d/.test(text))
+      .filter(({ text }) => isTile(text))
       .slice(0, 24)
       .map(({ text }) => text);
     dragon = { age: 0, body, trail: [], size: Math.max(27, Math.min(W * 0.075, H * 0.06, 54)) };
@@ -750,7 +752,7 @@ export function celebrate({ squares, honour, isSilent, onEnd }) {
     }
     for (let i = 0; i < 3; i++) rings.push({ x, y, age: -i * 0.13, reach, colour: GOLDS[i], life: 1 });
     squares.forEach((q) => {
-      if (/\d/.test(q.text)) paper(x, y, rand(-520, 520), rand(-760, 120), 'number', q.text);
+      if (isTile(q.text)) paper(x, y, rand(-520, 520), rand(-760, 120), 'number', q.text);
     });
     titleAt = time + 0.12;
     rain = 1;

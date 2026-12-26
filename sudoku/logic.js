@@ -1,6 +1,8 @@
 // The rules of 數獨 and the puzzle maker. Squares are numbered 0 to 80, row by row, and the
 // digits a square can still take are kept as bits: 1 << digit.
 
+import { shuffled } from '../shared/shuffle.js';
+
 // `given` is how many numbers are printed. `skill` is the hardest reasoning a level can ask
 // for: 1 finds a digit's only place, 2 also rules digits out with pairs, 3 with threes and
 // crosses. `hard` is how many times at least a puzzle asks for more than 1.
@@ -39,15 +41,6 @@ const size = (bits) => {
   return count;
 };
 const digitOf = (bits) => 31 - Math.clz32(bits);
-
-export function shuffled(list, random = Math.random) {
-  const mixed = list.slice();
-  for (let i = mixed.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [mixed[i], mixed[j]] = [mixed[j], mixed[i]];
-  }
-  return mixed;
-}
 
 /* Solving like a person. A state is { values, can }, where `can` has the digits left for each
    square. Each step below returns whether it got any further. */

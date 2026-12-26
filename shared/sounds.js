@@ -1,4 +1,4 @@
-// Soft wooden sounds for the number games, made on the spot from tones and noise, and the
+// Soft wooden sounds for the puzzles, made on the spot from tones and noise, and the
 // button that turns them on and off. One setting covers these games and the expert show.
 
 import { load, save } from './storage.js';

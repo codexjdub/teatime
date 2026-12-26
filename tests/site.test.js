@@ -12,6 +12,6 @@ test('the version is a day and a number', () => {
 test('every file of the games is kept for offline play', () => {
   const list = readFileSync(new URL('sw.js', root), 'utf8').match(/const FILES = \[(.*?)\]/s)[1];
   const kept = [...list.matchAll(/'(.*?)'/g)].map(([, file]) => file);
-  const files = ['shared', 'blocks', 'numbers', 'sudoku'].flatMap((folder) => readdirSync(new URL(folder, root)).map((name) => `${folder}/${name}`));
+  const files = ['shared', 'blocks', 'numbers', 'sudoku', 'idioms'].flatMap((folder) => readdirSync(new URL(folder, root)).map((name) => `${folder}/${name}`));
   for (const file of files) assert.ok(kept.includes(file.replace('index.html', '')), `${file} is missing from sw.js`);
 });

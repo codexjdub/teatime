@@ -1,3 +1,5 @@
+/* What 數學填字 and 成語填字 share, besides puzzle.css: squares that turn green and loose tiles. */
+
 .square.sign {
   font-size: calc(var(--cell) * 0.6);
 }
@@ -14,7 +16,7 @@
   font-size: calc(var(--cell) * 0.42);
 }
 
-/* Loose numbers: --per-row and --tile are set by game.js. */
+/* Loose tiles: --per-row and --tile are set by crossword.js. */
 .loose {
   display: grid;
   grid-template-columns: repeat(var(--per-row), var(--tile));

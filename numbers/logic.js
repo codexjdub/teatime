@@ -6,6 +6,8 @@
 //   sums     [{ at, ops, signs }]      at: indexes into numbers, the last one is the answer
 // Numbers sit on even rows and columns, so two sums can only meet at a number.
 
+import { shuffled } from '../shared/shuffle.js';
+
 export const LEVELS = {
   easy: { name: '簡單', ops: '+−', most: 20, sums: { large: 7, small: 6 }, given: 0.45, long: 0 },
   medium: { name: '普通', ops: '+−×', most: 50, sums: { large: 9, small: 7 }, given: 0.36, long: 0 },
@@ -21,15 +23,6 @@ export const SIZES = {
 
 const pick = (list, random) => list[Math.floor(random() * list.length)];
 const between = (from, to, random) => from + Math.floor(random() * (to - from + 1));
-
-export function shuffled(list, random = Math.random) {
-  const copy = list.slice();
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
 
 /* Arithmetic. Long sums only use + and −, so they simply read from left to right. */
 
