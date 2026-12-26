@@ -192,7 +192,7 @@ function afterLanding() {
   }
 }
 
-// Lands the piece with `land` or `drop`, and makes the rows it fills sparkle.
+// Lands the piece with `land` or `drop`, and makes the rows it fills shine.
 function landWith(landing) {
   const grid = game.grid.map((row) => row.slice());
   eachBlock(landingPiece(game), (x, y) => { if (grid[y]) grid[y][x] = 1; });

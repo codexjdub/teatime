@@ -1,9 +1,11 @@
-// The sparkles when rows clear. This only draws: the game itself has already moved on, and
-// the piece in play can still be moved meanwhile.
+// The gold shine when rows clear, and the sparkles for four at once. This only draws: the
+// game itself has already moved on, and the piece in play can still be moved meanwhile.
 
-const GLOW = 0.36; // seconds the full rows shine like gold before they turn into sparkles
+const SPARKLING = 4; // rows at once that turn into sparkles
+const GLOW = 0.36; // seconds the full rows shine like gold
 const FALL = 0.26; // seconds the rows above then take to come down
-const DARK = [0, 0.38, 0.44, 0.5, 0.56]; // how dark the board gets for each number of rows, so that the sparkles gleam
+const DARK = 0.56; // how dark the board gets, so that the sparkles gleam
+const DARK_FOR = 1.85; // seconds
 const POINTS = 1.1; // seconds the points float up
 
 const rand = (from, to) => from + Math.random() * (to - from);
@@ -60,7 +62,6 @@ export function makeEffects(canvas) {
 
   function burst() {
     const { left, top, cell, columns } = place;
-    const count = show.rows.length;
     show.rows.forEach((y) => {
       for (let x = 0; x < columns; x++) {
         for (let i = 0; i < 3; i++) {
@@ -68,16 +69,15 @@ export function makeEffects(canvas) {
         }
       }
     });
-    // More rows leave more and bigger glints twinkling across the board.
-    for (let i = 0; i < count * count * 3; i++) {
-      sparkle(left + rand(0, columns) * cell, top + rand(place.rows * 0.25, place.rows) * cell, cell * 0.6, cell * rand(1.2, 1.8 + count * 0.45), rand(0, 0.25 * count));
+    // Bigger glints go on twinkling across the board.
+    for (let i = 0; i < 48; i++) {
+      sparkle(left + rand(0, columns) * cell, top + rand(place.rows * 0.25, place.rows) * cell, cell * 0.6, cell * rand(1.2, 3.6), rand(0, 1));
     }
   }
 
   function drawDark() {
     const { left, top, cell, columns, rows } = place;
-    const end = 1.05 + show.rows.length * 0.2;
-    const dark = Math.min(clamp(show.age / 0.14), clamp((end - show.age) / 0.5)) * DARK[show.rows.length];
+    const dark = Math.min(clamp(show.age / 0.14), clamp((DARK_FOR - show.age) / 0.5)) * DARK;
     if (dark <= 0) return;
     pen.fillStyle = `rgba(22, 18, 72, ${dark})`;
     pen.fillRect(left, top, columns * cell, rows * cell);
@@ -185,10 +185,11 @@ export function makeEffects(canvas) {
     frame(passed) {
       pen.clearRect(0, 0, width, height);
       if (show) {
+        const sparkling = show.rows.length >= SPARKLING;
         show.age += passed;
-        drawDark();
+        if (sparkling) drawDark();
         if (show.age < GLOW) drawGold();
-        else if (!show.burst) {
+        else if (sparkling && !show.burst) {
           show.burst = true;
           burst();
         }

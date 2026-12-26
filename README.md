@@ -28,7 +28,7 @@ npm test
 - `blocks/logic.js`, `numbers/logic.js`: the rules, and the puzzle maker for 數學填字
 - `blocks/game.js`, `numbers/game.js`: drawing, touch and buttons
 - `shared/version.js`: the version shown on the home page and in messages; change it with every update
-- `blocks/effects.js`: the sparkles when rows clear
+- `blocks/effects.js`: the gold shine when rows clear, and the sparkles for four at once
 - `blocks/sounds.js`: the sound effects and music, made without any sound files
 - `numbers/celebration.js`: the show after an expert puzzle
 - `sw.js`: keeps everything playable offline
