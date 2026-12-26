@@ -1,6 +1,7 @@
 import { goHome, isOpen, say } from '../shared/dialog.js';
 import { load, save } from '../shared/storage.js';
 import { COLUMNS, ROWS, SHAPES, drop, eachBlock, isResting, isValidGame, land, landingPiece, lower, move, newGame, turn } from './logic.js';
+import { nextSoundMode, playSound, setSoundMode, soundMode, startMusic, stopMusic } from './sounds.js';
 
 const COLOURS = ['#5aa777', '#f0b955', '#8f7bb8', '#d9826b', '#63b0b8', '#6d8fc7', '#c9a26a'];
 // In milliseconds. fall: time per row; settle: how long a resting piece can still be moved.
@@ -17,10 +18,12 @@ const HOW_TO = '左右拖，或按左、右：移動\n點一下，或按轉：�
 const $ = (id) => document.getElementById(id);
 const play = $('play');
 const pads = document.querySelectorAll('.pad button');
+const sound = $('sound');
 
 let game;
 let speed = 'slow';
 let running = false;
+let cleared = 0; // rows cleared so far, to notice new ones
 let fallen = 0; // time since the piece last moved down
 let rested = 0; // time since the piece touched down
 let finger = null; // the touch being followed
@@ -117,6 +120,8 @@ function layOut() {
     put($('pad-left'), { left: padGap, bottom });
     put($('pad-right'), { right: padGap, bottom });
     put($('tips'), { left: 12, top: height * 0.42, width: side });
+    $('pause').before(sound);
+    sound.style.cssText = '';
   } else {
     const below = 80;
     const side = 86;
@@ -129,7 +134,14 @@ function layOut() {
     button = Math.min(88, (width - 56) / 4);
     put($('pad-left'), { left: 10, bottom: 10 });
     put($('pad-right'), { right: 10, bottom: 10 });
+    // The header is full on a phone, so the sound button goes under the score.
+    play.appendChild(sound);
+    const under = $('score-box').offsetTop + $('score-box').offsetHeight + 10;
+    const size = Math.max(40, Math.min(60, height - 84 - under));
+    put(sound, { left: left + cell * COLUMNS + 20 + (side - size) / 2, top: under, width: size });
+    sound.style.height = `${size}px`;
   }
+  sound.classList.toggle('boxed', !wide);
   $('tips').hidden = !wide || height < 560;
   pads.forEach((pad) => {
     pad.style.width = `${button}px`;
@@ -143,13 +155,15 @@ function layOut() {
 
 /* Playing */
 
-const store = () => save('blocks', { speed, game: game.over ? null : game });
+const store = () => save('blocks', { speed, sound: soundMode(), game: game.over ? null : game });
 
 function begin(fresh) {
   if (fresh) game = newGame();
   fallen = rested = 0;
   finger = null;
+  cleared = game.lines;
   running = true;
+  startMusic();
   store();
   draw();
 }
@@ -159,8 +173,12 @@ function afterLanding() {
   finger = null; // a new piece needs a new touch
   store();
   draw();
+  if (game.lines > cleared) playSound('lines', game.lines - cleared);
+  cleared = game.lines;
   if (game.over) {
     running = false;
+    stopMusic();
+    playSound('over');
     say({
       title: '這一局完了',
       text: `分數 ${game.score.toLocaleString('en')}，消去 ${game.lines} 行`,
@@ -170,11 +188,11 @@ function afterLanding() {
 }
 
 const ACTIONS = {
-  left: () => { if (move(game, -1)) rested = 0; },
-  right: () => { if (move(game, 1)) rested = 0; },
-  turn: () => { if (turn(game)) rested = 0; },
+  left: () => { if (move(game, -1)) { rested = 0; playSound('move'); } },
+  right: () => { if (move(game, 1)) { rested = 0; playSound('move'); } },
+  turn: () => { if (turn(game)) { rested = 0; playSound('turn'); } },
   lower: () => { if (lower(game)) fallen = 0; },
-  drop: () => { drop(game); afterLanding(); },
+  drop: () => { drop(game); playSound('drop'); afterLanding(); },
 };
 
 function act(name) {
@@ -186,6 +204,7 @@ function act(name) {
 function pause() {
   if (!running) return;
   running = false;
+  stopMusic();
   store();
   say({
     title: '暫停',
@@ -202,6 +221,7 @@ function tick(now) {
       rested += passed;
       if (rested > SPEEDS[speed].settle) {
         land(game);
+        playSound('land');
         afterLanding();
       }
     } else {
@@ -298,12 +318,27 @@ $('speeds').addEventListener('click', (event) => {
   chooseSpeed(button.dataset.speed);
   store();
 });
+const SOUND_NAMES = { music: '聲音：音樂和音效', effects: '聲音：只有音效', silent: '聲音：靜音' };
+
+function chooseSound(name) {
+  setSoundMode(name);
+  if (running) startMusic();
+  sound.dataset.mode = soundMode();
+  sound.setAttribute('aria-label', SOUND_NAMES[soundMode()]);
+}
+
+sound.addEventListener('click', () => {
+  chooseSound(nextSoundMode());
+  playSound('turn');
+  store();
+});
 $('pause').addEventListener('click', pause);
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 window.addEventListener('pagehide', () => { if (running) store(); });
 window.addEventListener('resize', layOut);
 
 const saved = load('blocks') || {};
+chooseSound(saved.sound);
 chooseSpeed(SPEEDS[saved.speed] ? saved.speed : 'slow');
 if (isValidGame(saved.game)) {
   game = saved.game;

@@ -135,6 +135,7 @@ function draw() {
     const value = valueAt(i);
     element.textContent = value || '';
     element.classList.toggle('filled', value > 0);
+    element.classList.toggle('fixed', !isOpenSquare(i));
     element.classList.toggle('long', value > 99);
     element.classList.toggle('aimed', aimed === i);
     element.classList.toggle('target', Boolean(drag) && drag.target === i);

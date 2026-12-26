@@ -21,6 +21,7 @@ const FILES = [
   'blocks/blocks.css',
   'blocks/game.js',
   'blocks/logic.js',
+  'blocks/sounds.js',
   'numbers/',
   'numbers/numbers.css',
   'numbers/game.js',

@@ -72,6 +72,12 @@
   background: #ecf5ec;
 }
 
+/* A number given by a hint cannot be moved, so it looks like a printed one. */
+.square.fixed {
+  background: var(--square);
+  color: var(--text);
+}
+
 .square.right {
   background: var(--green);
 }

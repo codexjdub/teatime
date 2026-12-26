@@ -8,15 +8,36 @@
 
 .speeds button {
   min-width: 34px;
-  padding: 0 7px;
   height: 38px;
+  padding: 0 7px;
   border-radius: 19px;
   background: none;
   font-size: 17px;
+  white-space: nowrap;
 }
 
 .speeds button[aria-pressed="true"] {
   background: #fff;
+}
+
+/* A note for music, a speaker for effects alone, a crossed speaker for silence. */
+#sound {
+  margin-right: 8px;
+}
+
+#sound.boxed {
+  position: absolute;
+  margin: 0;
+}
+
+#sound g {
+  display: none;
+}
+
+#sound[data-mode="music"] .music,
+#sound[data-mode="effects"] .effects,
+#sound[data-mode="silent"] .silent {
+  display: inline;
 }
 
 /* game.js places everything inside the play area to suit its size. */
@@ -120,6 +141,7 @@
 }
 
 @media (max-width: 359px) {
-  .app h1 { font-size: 15px; }
-  .speeds button { min-width: 28px; padding: 0 4px; font-size: 15px; }
+  .app h1 { margin-left: 5px; font-size: 14px; }
+  .speeds { margin-right: 4px; }
+  .speeds button { min-width: 26px; padding: 0 4px; font-size: 15px; }
 }
