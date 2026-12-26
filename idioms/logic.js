@@ -5,26 +5,48 @@
 //   sums     [{ at }]                  the idioms: four indexes into numbers
 //   signs    []                        only for 數學填字
 //   extras   [character]               loose characters that belong nowhere
+//   edition  2                         see EDITION
 
 import { shuffled } from '../shared/shuffle.js';
-import { IDIOMS } from './list.js';
+import { COMMON, IDIOMS } from './list.js';
+import OTHERS from './others.js';
 
-// `blanks` is the fewest and most characters missing from one idiom.
+// How a level is made:
+//   idioms   how many idioms
+//   blanks   the fewest and most characters missing from one idiom
+//   empty    how many idioms may miss all four
+//   extras   how many loose characters belong nowhere
+//   tricky   the extras are chosen to almost complete another idiom
+//   sure     the share of idioms that may have only one possible answer at first sight
+//   rare     less common idioms join in
 export const LEVELS = {
-  easy: { name: '簡單', idioms: { large: 5, small: 4 }, blanks: [1, 1], extras: 0 },
-  medium: { name: '普通', idioms: { large: 7, small: 6 }, blanks: [1, 2], extras: 0 },
-  hard: { name: '困難', idioms: { large: 9, small: 7 }, blanks: [2, 2], extras: 2 },
-  expert: { name: '專家', idioms: { large: 11, small: 8 }, blanks: [2, 2], extras: 3 },
+  easy: { name: '簡單', idioms: { large: 8, small: 6 }, blanks: [2, 2], empty: 0, extras: { large: 0, small: 0 }, tricky: false, sure: 1, rare: false },
+  medium: { name: '普通', idioms: { large: 10, small: 8 }, blanks: [2, 3], empty: 0, extras: { large: 4, small: 4 }, tricky: true, sure: 1, rare: false },
+  hard: { name: '困難', idioms: { large: 11, small: 8 }, blanks: [3, 3], empty: 0, extras: { large: 5, small: 4 }, tricky: true, sure: 0.5, rare: true },
+  expert: { name: '專家', idioms: { large: 12, small: 8 }, blanks: [3, 3], empty: 3, extras: { large: 6, small: 4 }, tricky: true, sure: 0.35, rare: true },
 };
 
 // How many squares fit across and down, and how many loose characters fit under the grid.
 export const SIZES = {
-  large: { across: 10, down: 10, loose: 20 },
-  small: { across: 8, down: 9, loose: 16 },
+  large: { across: 10, down: 10, loose: 40 },
+  small: { across: 8, down: 8, loose: 27 },
 };
 
+// Puzzles of the first edition, before v12, were easier. Their times are kept apart.
+export const EDITION = 2;
+
+const EFFORT = 1000; // steps before a puzzle counts as too hard to check
+
 const ALL = Object.keys(IDIOMS);
-const EFFORT = 20000; // steps before a puzzle counts as too hard to check
+const KNOWN = [...ALL, ...OTHERS]; // every idiom the game accepts
+const IS_KNOWN = new Set(KNOWN);
+
+// The known idioms with a character in a place: KNOWN_AT[place][character]
+const KNOWN_AT = [0, 1, 2, 3].map((place) => {
+  const found = {};
+  KNOWN.forEach((idiom) => { (found[idiom[place]] = found[idiom[place]] || []).push(idiom); });
+  return found;
+});
 
 // Where each character can be found: { character: [[idiom, place], …] }
 const PLACES = {};
@@ -34,7 +56,7 @@ ALL.forEach((idiom) => [...idiom].forEach((character, i) => {
 
 const pick = (list, random) => list[Math.floor(random() * list.length)];
 
-export const isRight = (sum, values) => IDIOMS[values.join('')] !== undefined;
+export const isRight = (sum, values) => IS_KNOWN.has(values.join(''));
 
 /* Laying out */
 
@@ -45,9 +67,9 @@ const squaresOf = ({ idiom, x, y, down }) => [...idiom].map((character, i) => ({
   character,
 }));
 
-// Crosses idioms at characters they share. Gives { cells, placed, left, top, width, height }, or
+// Crosses idioms from `pool`, a Set, at characters they share. Gives { cells, placed, left, top, width, height }, or
 // null when it gets stuck.
-function layOut(count, { across, down: most }, random) {
+function layOut(count, { across, down: most }, pool, random) {
   const cells = new Map(); // 'x,y' → character
   const placed = [];
   let edges = { left: 0, top: 0, right: 0, bottom: 0 };
@@ -78,11 +100,11 @@ function layOut(count, { across, down: most }, random) {
     placed.push(place);
   };
 
-  put({ idiom: pick(ALL, random), x: 0, y: 0, down: random() < 0.5 });
+  put({ idiom: pick([...pool], random), x: 0, y: 0, down: random() < 0.5 });
   while (placed.length < count) {
     const used = new Set(placed.map(({ idiom }) => idiom));
     const choices = placed.flatMap((place) => squaresOf(place).flatMap(({ x, y, character }) => PLACES[character]
-      .filter(([idiom]) => !used.has(idiom))
+      .filter(([idiom]) => !used.has(idiom) && pool.has(idiom))
       .map(([idiom, i]) => ({ idiom, x: place.down ? x - i : x, y: place.down ? y : y - i, down: !place.down }))))
       .filter(tryOut);
     if (!choices.length) return null;
@@ -96,69 +118,121 @@ function layOut(count, { across, down: most }, random) {
 
 /* Solving */
 
-// Counts the ways to fill the blanks with loose characters, up to `wanted`. A puzzle that takes
-// too long to check counts as having too many.
-export function countAnswers({ numbers, sums, extras }, wanted = 2) {
-  const values = numbers.map(({ given, value }) => (given ? value : ''));
+// The loose characters of a puzzle: { character: how many }
+function looseIn({ numbers, extras }) {
   const loose = {};
   [...numbers.filter(({ given }) => !given).map(({ value }) => value), ...extras]
     .forEach((character) => { loose[character] = (loose[character] || 0) + 1; });
+  return loose;
+}
+
+// Whether an idiom fits these four squares, next to what is written and with what is loose.
+function fits(idiom, at, values, loose) {
+  for (let i = 0; i < 4; i++) {
+    const written = values[at[i]];
+    if (written ? written !== idiom[i] : !loose[idiom[i]]) return false;
+  }
+  for (let i = 0; i < 4; i++) { // the same character more than once
+    if (values[at[i]] || idiom.indexOf(idiom[i]) === i) continue;
+    let needed = 0;
+    for (let k = 0; k < 4; k++) if (!values[at[k]] && idiom[k] === idiom[i]) needed++;
+    if (needed > loose[idiom[i]]) return false;
+  }
+  return true;
+}
+
+// The idioms that fit each place at first sight.
+export function firstSight(puzzle) {
+  const values = puzzle.numbers.map(({ given, value }) => (given ? value : ''));
+  const loose = looseIn(puzzle);
+  return puzzle.sums.map(({ at }) => {
+    const place = at.findIndex((square) => values[square]);
+    const list = place < 0 ? KNOWN : KNOWN_AT[place][values[at[place]]];
+    return list.filter((idiom) => fits(idiom, at, values, loose));
+  });
+}
+
+// Counts the ways to fill the blanks with loose characters, up to `wanted`. A puzzle that takes
+// too long to check counts as having too many.
+export function countAnswers(puzzle, wanted = 2) {
+  const values = puzzle.numbers.map(({ given, value }) => (given ? value : ''));
+  const loose = looseIn(puzzle);
   let effort = EFFORT;
 
-  const fitting = ({ at }) => ALL.filter((idiom) => {
-    const needed = {};
-    return at.every((square, i) => {
-      if (values[square]) return values[square] === idiom[i];
-      needed[idiom[i]] = (needed[idiom[i]] || 0) + 1;
-      return needed[idiom[i]] <= (loose[idiom[i]] || 0);
-    });
-  });
-  const search = () => {
+  // `open` holds the unfinished idioms, each with the idioms that may still go there.
+  const search = (open) => {
+    if (!open.length) return 1;
     effort--;
     if (effort < 0) return wanted;
-    let next = null; // the unfinished idiom with the fewest choices
-    for (const sum of sums) {
-      const isFull = sum.at.every((square) => values[square]);
-      const choices = fitting(sum);
-      if (!choices.length) return 0;
-      if (!isFull && (!next || choices.length < next.choices.length)) next = { sum, choices };
-    }
-    if (!next) return 1;
+    const next = open.reduce((best, sum) => (sum.choices.length < best.choices.length ? sum : best));
     let found = 0;
     for (const idiom of next.choices) {
-      const filled = next.sum.at.map((square, i) => [square, idiom[i]]).filter(([square]) => !values[square]);
+      const filled = next.at.map((square, i) => [square, idiom[i]]).filter(([square]) => !values[square]);
       filled.forEach(([square, character]) => { values[square] = character; loose[character]--; });
-      found += search();
+      const left = [];
+      const goesOn = open.every((sum) => {
+        if (sum === next) return true;
+        const choices = sum.choices.filter((choice) => fits(choice, sum.at, values, loose));
+        left.push({ at: sum.at, choices });
+        return choices.length > 0;
+      });
+      if (goesOn) found += search(left);
       filled.forEach(([square, character]) => { values[square] = ''; loose[character]++; });
       if (found >= wanted) break;
     }
     return found;
   };
-  return Math.min(search(), wanted);
+  const choices = firstSight(puzzle);
+  if (choices.some((list) => !list.length)) return 0;
+  return Math.min(search(puzzle.sums.map(({ at }, i) => ({ at, choices: choices[i] }))), wanted);
 }
 
 /* Making */
 
-function chooseBlanks({ numbers, sums }, [fewest, most], random) {
+// Takes characters away until every idiom misses as many as the level wants.
+function chooseBlanks({ numbers, sums }, { blanks: [fewest, most], empty }, random) {
   const blanksIn = ({ at }) => at.filter((square) => !numbers[square].given).length;
-  shuffled(sums, random).forEach((sum) => {
-    const wanted = fewest + Math.floor(random() * (most - fewest + 1));
+  const order = shuffled(sums, random);
+  const mostIn = (sum) => (order.indexOf(sum) < empty ? 4 : most);
+  order.forEach((sum, i) => {
+    const wanted = i < empty ? 4 : fewest + Math.floor(random() * (most - fewest + 1));
     shuffled(sum.at, random).forEach((square) => {
       if (blanksIn(sum) >= wanted || !numbers[square].given) return;
-      if (sums.every((other) => !other.at.includes(square) || blanksIn(other) < most)) numbers[square].given = false;
+      if (sums.every((other) => !other.at.includes(square) || blanksIn(other) < mostIn(other))) numbers[square].given = false;
     });
   });
 }
 
+// Adds loose characters that belong nowhere. Tricky ones are the only character missing for
+// another of the game's idioms to fit somewhere.
+function addExtras(puzzle, count, tricky, random) {
+  const loose = looseIn(puzzle);
+  const wanted = !tricky ? [] : puzzle.sums.flatMap(({ at }) => {
+    const blank = at.map((square) => (puzzle.numbers[square].given ? puzzle.numbers[square].value : ''));
+    return ALL.filter((idiom) => blank.every((written, i) => !written || written === idiom[i]))
+      .map((idiom) => [...new Set([...idiom].filter((character, i) => !blank[i]))]);
+  });
+  while (puzzle.extras.length < count) {
+    const near = wanted.map((characters) => characters.filter((character) => !loose[character])).filter(({ length }) => length === 1);
+    const extra = near.length ? pick(near, random)[0] : pick([...pick(ALL, random)], random);
+    if (!loose[extra]) {
+      loose[extra] = 1;
+      puzzle.extras.push(extra);
+    }
+  }
+}
+
 export function makePuzzle(level, size, random = Math.random) {
-  const { idioms, blanks, extras } = LEVELS[level];
+  const { idioms, extras, tricky, sure, rare } = LEVELS[level];
+  const pool = new Set(rare ? ALL : Object.keys(COMMON));
   for (;;) {
-    const crossword = layOut(idioms[size], SIZES[size], random);
+    const crossword = layOut(idioms[size], SIZES[size], pool, random);
     if (!crossword) continue;
     const { cells, placed, left, top, right, bottom } = crossword;
     const keys = [...cells.keys()];
     const puzzle = {
       level,
+      edition: EDITION,
       width: right - left + 1,
       height: bottom - top + 1,
       numbers: keys.map((key) => {
@@ -169,15 +243,12 @@ export function makePuzzle(level, size, random = Math.random) {
       sums: placed.map((place) => ({ at: squaresOf(place).map(({ x, y }) => keys.indexOf(`${x},${y}`)), ops: [], signs: [] })),
       extras: [],
     };
-    chooseBlanks(puzzle, blanks, random);
-    const missing = puzzle.numbers.filter(({ given }) => !given).map(({ value }) => value);
-    if (missing.length + extras > SIZES[size].loose) continue;
+    chooseBlanks(puzzle, LEVELS[level], random);
+    if (puzzle.numbers.filter(({ given }) => !given).length + extras[size] > SIZES[size].loose) continue;
     if (puzzle.sums.some(({ at }) => at.every((square) => puzzle.numbers[square].given))) continue;
-    while (puzzle.extras.length < extras) {
-      const extra = pick([...pick(ALL, random)], random);
-      if (!missing.includes(extra) && !puzzle.extras.includes(extra)) puzzle.extras.push(extra);
-    }
-    if (countAnswers(puzzle) === 1) return puzzle;
+    addExtras(puzzle, extras[size], tricky, random);
+    const obvious = firstSight(puzzle).filter(({ length }) => length === 1).length;
+    if (obvious <= sure * puzzle.sums.length && countAnswers(puzzle) === 1) return puzzle;
   }
 }
 

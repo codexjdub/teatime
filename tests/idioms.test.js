@@ -1,15 +1,18 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { IDIOMS } from '../idioms/list.js';
-import { LEVELS, SIZES, countAnswers, isRight, isValidPuzzle, makePuzzle } from '../idioms/logic.js';
+import { COMMON, IDIOMS, RARE } from '../idioms/list.js';
+import { LEVELS, SIZES, countAnswers, firstSight, isRight, isValidPuzzle, makePuzzle } from '../idioms/logic.js';
+import OTHERS from '../idioms/others.js';
 
 // The same random numbers every time, so a failure can be repeated.
 function seeded(seed) {
   let state = seed;
   return () => {
-    state = (state * 1103515245 + 12345) % 2147483648;
-    return state / 2147483648;
+    state = (state + 0x6d2b79f5) | 0;
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
   };
 }
 
@@ -31,6 +34,16 @@ test('no idiom is listed twice', () => {
   assert.equal(lines.length, Object.keys(IDIOMS).length);
 });
 
+test('the other real idioms use the same characters and are not in the list', () => {
+  const characters = new Set(Object.keys(IDIOMS).join(''));
+  assert.ok(OTHERS.length > 3000);
+  assert.equal(new Set(OTHERS).size, OTHERS.length);
+  for (const idiom of OTHERS) {
+    assert.ok(/^[\u4e00-\u9fff]{4}$/.test(idiom) && !IDIOMS[idiom], idiom);
+    assert.ok([...idiom].every((character) => characters.has(character)), idiom);
+  }
+});
+
 test('the brush font has every character', () => {
   const kept = readFileSync(new URL('../fonts/characters.txt', import.meta.url), 'utf8');
   for (const character of Object.keys(IDIOMS).join('')) assert.ok(kept.includes(character), `renew the font for ${character}`);
@@ -50,15 +63,16 @@ test('a puzzle with two answers is noticed', () => {
 
 test('puzzles suit their level and fit the screen', () => {
   for (const { level, size, puzzle } of puzzles) {
-    const { idioms, blanks, extras } = LEVELS[level];
+    const { idioms, blanks, empty, extras, sure, rare } = LEVELS[level];
     assert.equal(puzzle.sums.length, idioms[size]);
-    assert.equal(puzzle.extras.length, extras);
+    assert.equal(puzzle.extras.length, extras[size]);
+    assert.ok(firstSight(puzzle).filter(({ length }) => length === 1).length <= sure * idioms[size]);
+    assert.ok(rare || puzzle.sums.every(({ at }) => COMMON[at.map((i) => puzzle.numbers[i].value).join('')]));
     assert.ok(puzzle.width <= SIZES[size].across && puzzle.height <= SIZES[size].down);
-    assert.ok(blanksIn(puzzle) + extras <= SIZES[size].loose);
-    for (const { at } of puzzle.sums) {
-      const missing = at.filter((i) => !puzzle.numbers[i].given).length;
-      assert.ok(missing >= 1 && missing <= blanks[1], `${level}: ${missing} missing`);
-    }
+    assert.ok(blanksIn(puzzle) + extras[size] <= SIZES[size].loose);
+    const missingIn = puzzle.sums.map(({ at }) => at.filter((i) => !puzzle.numbers[i].given).length);
+    assert.ok(Math.min(...missingIn) >= 1);
+    assert.ok(missingIn.filter((n) => n > blanks[1]).length <= empty, `${level}: ${missingIn} missing`);
     const missing = puzzle.numbers.filter(({ given }) => !given).map(({ value }) => value);
     for (const extra of puzzle.extras) assert.ok(!missing.includes(extra));
   }
@@ -71,6 +85,22 @@ test('squares that touch always belong to the same idiom', () => {
       assert.ok(puzzle.sums.some(({ at }) => at.includes(i) && at.includes(j)));
     }));
   }
+});
+
+test('the harder levels leave more to think about', () => {
+  const share = (level) => {
+    const choices = puzzles.filter((one) => one.level === level).flatMap(({ puzzle }) => firstSight(puzzle));
+    return choices.filter(({ length }) => length === 1).length / choices.length;
+  };
+  const [easy, medium, hard, expert] = Object.keys(LEVELS).map(share);
+  assert.ok(easy > medium && medium > hard && hard > expert, [easy, medium, hard, expert].join());
+  assert.ok(expert < 0.35);
+});
+
+test('less common idioms come up at the harder levels', () => {
+  const words = (level) => puzzles.filter((one) => one.level === level)
+    .flatMap(({ puzzle }) => puzzle.sums.map(({ at }) => at.map((i) => puzzle.numbers[i].value).join('')));
+  assert.ok(words('hard').some((idiom) => RARE[idiom]) && words('expert').some((idiom) => RARE[idiom]));
 });
 
 test('puzzles differ', () => {
@@ -90,7 +120,8 @@ test('saved puzzles are checked', () => {
   }
 });
 
-test('only listed idioms are right', () => {
+test('real idioms are right, listed or not', () => {
   assert.ok(isRight({}, [...'風和日麗']));
+  assert.ok(isRight({}, [...'百無一失']));
   assert.ok(!isRight({}, [...'風和日山']));
 });

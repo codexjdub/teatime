@@ -1,2 +1,2 @@
-// Shown on the home page and in every message. Change it with each update: the day, and one more.
-export const VERSION = '2026-12-26 v11';
+// Shown on the home page and in every message. Each update adds one.
+export const VERSION = 'v12';

@@ -5,8 +5,8 @@ import { VERSION } from '../shared/version.js';
 
 const root = new URL('../', import.meta.url);
 
-test('the version is a day and a number', () => {
-  assert.match(VERSION, /^\d{4}-\d{2}-\d{2} v\d+$/);
+test('the version is only a number', () => {
+  assert.match(VERSION, /^v\d+$/);
 });
 
 test('every file of the games is kept for offline play', () => {

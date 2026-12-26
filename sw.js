@@ -44,6 +44,7 @@ const FILES = [
   'idioms/game.js',
   'idioms/list.js',
   'idioms/logic.js',
+  'idioms/others.js',
   'fonts/kai.woff2',
 ];
 

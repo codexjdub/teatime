@@ -115,7 +115,9 @@ function layOut() {
   const sideways = window.innerWidth > window.innerHeight;
   const loose = $('loose');
   const large = Math.min(window.innerWidth, window.innerHeight) >= 600;
-  const perRow = sideways ? (large ? 5 : 6) : (large ? 10 : 8);
+  const many = tiles.length > (large ? 25 : 16);
+  const perRow = sideways ? (large ? (many ? 7 : 5) : (many ? 9 : 6)) : (large ? 10 : (many ? 9 : 8));
+  document.body.classList.toggle('many', many);
   const gap = large ? 9 : (window.innerHeight < 420 ? 4 : 6);
   const tile = Math.floor(Math.min((loose.clientWidth - 14 - gap * (perRow - 1)) / perRow, 60));
   loose.style.setProperty('--per-row', perRow);
@@ -199,7 +201,7 @@ function finishMove(sound, before = null) {
   const done = level;
   save(game.name, { level });
   finish({
-    record: game.record(done),
+    record: game.record(done, puzzle),
     level: game.levels[done].name,
     seconds,
     isExpert: done === 'expert',
@@ -445,7 +447,7 @@ window.addEventListener('resize', layOut);
 //   levels, makePuzzle, isValidPuzzle, isRight   from the game's logic.js
 //   howTo          the instructions, shown before the first puzzle
 //   honour         what the show after an expert puzzle calls the player
-//   record(level)  the name the fastest time is kept under
+//   record(level, puzzle)  the name the fastest time is kept under; without a puzzle, for new ones
 //   explain(values)  optional: tells about a sum or idiom that is right; null clears it
 export function start(chosen) {
   game = chosen;

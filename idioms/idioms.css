@@ -101,3 +101,12 @@
   .meaning b { margin-right: 7px; font-size: 1.3em; }
   .loose { padding: 6px 0 8px; }
 }
+
+/* Puzzles with many loose characters need a wider place for them. */
+@media (orientation: landscape) {
+  .many .side { width: 440px; }
+}
+
+@media (orientation: landscape) and (max-height: 420px) {
+  .many .side { width: 380px; }
+}
