@@ -4,7 +4,7 @@ Small, unhurried browser games in Traditional Chinese, made for tablets and phon
 
 | Game | Folder | What it is |
 | --- | --- | --- |
-| 俄羅斯方塊 | `blocks/` | Falling blocks. Move them by finger or with the buttons. The speed is slow, medium or fast and never changes by itself. |
+| 俄羅斯方塊 | `blocks/` | Falling blocks. Move them by finger or with the buttons. There are four speeds, from very slow to fast, and the speed never changes by itself. |
 | 數學填字 | `numbers/` | A crossword of sums. Place the loose numbers so that every sum is right. Four levels, and every puzzle has exactly one answer. |
 
 ## Running it

@@ -3,8 +3,13 @@ import { load, save } from '../shared/storage.js';
 import { COLUMNS, ROWS, SHAPES, drop, eachBlock, isResting, isValidGame, land, landingPiece, lower, move, newGame, turn } from './logic.js';
 
 const COLOURS = ['#5aa777', '#f0b955', '#8f7bb8', '#d9826b', '#63b0b8', '#6d8fc7', '#c9a26a'];
-const SPEEDS = { slow: 1000, medium: 600, fast: 320 }; // milliseconds per row
-const SETTLE_MS = 650; // how long a resting piece can still be moved
+// In milliseconds. fall: time per row; settle: how long a resting piece can still be moved.
+const SPEEDS = {
+  slowest: { fall: 2000, settle: 1500 },
+  slow: { fall: 1000, settle: 650 },
+  medium: { fall: 600, settle: 650 },
+  fast: { fall: 320, settle: 650 },
+};
 const HOLD_MS = 240; // before a held button starts repeating
 const REPEAT_MS = 75;
 const HOW_TO = '左右拖，或按左、右：移動\n點一下，或按轉：轉方向\n向下掃，或按落地：直接落下';
@@ -195,14 +200,14 @@ function tick(now) {
   if (running) {
     if (isResting(game)) {
       rested += passed;
-      if (rested > SETTLE_MS) {
+      if (rested > SPEEDS[speed].settle) {
         land(game);
         afterLanding();
       }
     } else {
       rested = 0;
       fallen += passed;
-      if (fallen >= SPEEDS[speed]) act('lower');
+      if (fallen >= SPEEDS[speed].fall) act('lower');
     }
   }
   requestAnimationFrame(tick);
