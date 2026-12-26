@@ -1,115 +1,9 @@
-.level {
-  height: 40px;
-  padding: 0 13px;
-  border-radius: 20px;
-  background: #fff;
-  font-size: 17px;
-  white-space: nowrap;
-}
-
-.level::after {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin: 0 0 3px 8px;
-  border: solid currentColor;
-  border-width: 0 2.5px 2.5px 0;
-  transform: rotate(45deg);
-}
-
-.clock {
-  min-width: 56px;
-  margin: 0 6px;
-  font: 700 18px/1 var(--numbers);
-  text-align: center;
-}
-
-#play {
-  display: flex;
-  flex-direction: column;
-  touch-action: none;
-}
-
-.area {
-  position: relative;
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 0;
-}
-
-.grid {
-  position: absolute;
-}
-
-/* Squares: --cell is set by game.js to suit the space. */
-.square {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: calc(var(--cell) + 1px);
-  height: calc(var(--cell) + 1px);
-  border: 1px solid var(--square-line);
-  border-radius: 0;
-  background: var(--square);
-  color: var(--text);
-  font: 700 calc(var(--cell) * 0.54)/1 var(--numbers);
-  touch-action: none;
-}
-
 .square.sign {
   font-size: calc(var(--cell) * 0.6);
 }
 
-.square.blank {
-  background: var(--blank);
-  color: var(--blue);
-  cursor: pointer;
-}
-
-/* The player's own numbers lie on the grid as raised white tiles, so they look movable. */
-.square.filled {
-  z-index: 0;
-  background: #e8f0ff;
-}
-
-.square.filled::before {
-  content: "";
-  position: absolute;
-  top: calc(var(--cell) * 0.07);
-  right: calc(var(--cell) * 0.07);
-  bottom: calc(var(--cell) * 0.1);
-  left: calc(var(--cell) * 0.07);
-  z-index: -1;
-  border-radius: calc(var(--cell) * 0.18);
-  background: #fff;
-  box-shadow: 0 2px 0 var(--blue-shade);
-}
-
-/* A number given by a hint cannot be moved, so it looks like a printed one. */
-.square.fixed {
-  background: var(--square);
-  color: var(--text);
-}
-
-.square.fixed::before {
-  content: none;
-}
-
-.square.right {
+.square.right:not(.target) {
   background: var(--green);
-}
-
-.square.aimed,
-.square.target {
-  z-index: 1;
-  background: #fff;
-  box-shadow: inset 0 0 0 3px #2f63c9;
-}
-
-.square.hinted {
-  animation: hinted 0.5s ease-in-out 3 alternate;
 }
 
 .long {
@@ -120,16 +14,7 @@
   font-size: calc(var(--cell) * 0.42);
 }
 
-@keyframes hinted {
-  to { background: #ffd84d; }
-}
-
 /* Loose numbers: --per-row and --tile are set by game.js. */
-.side {
-  flex: none;
-  border-top: 2px solid #e3d3bd;
-}
-
 .loose {
   display: grid;
   grid-template-columns: repeat(var(--per-row), var(--tile));
@@ -176,119 +61,10 @@
   pointer-events: none;
 }
 
-.tools {
-  display: flex;
-  padding: 0 5px 8px;
-}
-
-.tools button {
-  flex: 1 1 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  height: 52px;
-  margin: 0 3px;
-  border: 2px solid var(--edge);
-  border-radius: 16px;
-  background: #fff;
-  font-size: 17px;
-  white-space: nowrap;
-}
-
-.tools button:disabled {
-  color: #8a8798;
-  background: #ebe7ea;
-  cursor: default;
-}
-
-.tools .icon {
-  width: 22px;
-  height: 22px;
-  margin-right: 4px;
-}
-
-.tools b {
-  margin-left: 4px;
-}
-
 @media (min-width: 700px) and (min-height: 600px) {
-  .level { height: 46px; padding: 0 18px; font-size: 20px; }
-  .clock { margin: 0 14px; font-size: 23px; }
   .loose { grid-gap: 9px; padding: 14px 0 16px; }
-  .tools { justify-content: center; padding-bottom: 14px; }
-  .tools button { max-width: 164px; height: 60px; margin: 0 6px; font-size: 21px; }
-  .tools .icon { width: 27px; height: 27px; margin-right: 8px; }
-}
-
-/* Held sideways: the loose numbers move beside the grid. */
-@media (orientation: landscape) {
-  #play { flex-direction: row; }
-  .side { display: flex; flex-direction: column; justify-content: center; width: 330px; border-top: 0; border-left: 2px solid #e3d3bd; }
-  .tools { flex-wrap: wrap; }
-  .tools button { flex: 1 1 40%; margin-bottom: 8px; }
 }
 
 @media (orientation: landscape) and (max-height: 420px) {
-  .side { width: 296px; }
   .loose { grid-gap: 4px; padding: 4px 0; }
-  .tools { padding-bottom: 0; }
-  .tools button { height: 40px; margin-bottom: 5px; }
-}
-
-@media (max-width: 374px) {
-  .level { padding: 0 9px; font-size: 16px; }
-  .clock { min-width: 50px; margin: 0 4px; font-size: 16px; }
-  .tools button { margin: 0 2px; font-size: 15px; }
-  .tools .icon { width: 18px; height: 18px; margin-right: 2px; }
-}
-
-/* The show after an expert puzzle */
-.party,
-.party canvas {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 5;
-  width: 100%;
-  height: 100%;
-  touch-action: none;
-}
-
-.party button {
-  position: absolute;
-  top: calc(10px + env(safe-area-inset-top));
-  right: 12px;
-  z-index: 6;
-  min-height: 46px;
-  padding: 0 18px;
-  border: 2px solid rgba(255, 255, 255, 0.4);
-  border-radius: 15px;
-  background: rgba(20, 16, 50, 0.5);
-  color: #fff;
-  font-size: 18px;
-}
-
-.overlay.festive {
-  background: none;
-}
-
-.festive .note {
-  max-width: 400px;
-  margin-bottom: 3vh;
-  padding: 18px 20px 20px;
-  border: 4px solid #ffd84d;
-  animation: rise 0.6s cubic-bezier(0.2, 1.4, 0.4, 1);
-}
-
-.festive .note p {
-  margin-top: 2px;
-}
-
-@keyframes rise {
-  from { transform: translateY(120%); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .square.hinted { animation: none; }
 }

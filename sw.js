@@ -14,7 +14,10 @@ const FILES = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'shared/style.css',
+  'shared/puzzle.css',
+  'shared/celebration.js',
   'shared/dialog.js',
+  'shared/finish.js',
   'shared/offline.js',
   'shared/records.js',
   'shared/storage.js',
@@ -28,8 +31,11 @@ const FILES = [
   'numbers/',
   'numbers/numbers.css',
   'numbers/game.js',
-  'numbers/celebration.js',
   'numbers/logic.js',
+  'sudoku/',
+  'sudoku/sudoku.css',
+  'sudoku/game.js',
+  'sudoku/logic.js',
 ];
 
 self.addEventListener('install', (event) => {

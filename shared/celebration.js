@@ -121,9 +121,9 @@ export function prepareSound() {
 }
 
 // `squares` is where the solved puzzle is on the screen: [{ x, y, size, text }], from the middle
-// of each square. `onEnd` is called once, when the show is over or skipped; the lights go on
+// of each square. `honour` is what the player is called under the title. `onEnd` is called once, when the show is over or skipped; the lights go on
 // behind the closing message until `stop` is called.
-export function celebrate({ squares, onEnd }) {
+export function celebrate({ squares, honour, onEnd }) {
   const stage = document.createElement('div');
   stage.className = 'party';
   const canvas = document.createElement('canvas');
@@ -639,7 +639,7 @@ export function celebrate({ squares, onEnd }) {
       pen.stroke();
       pen.fillStyle = '#fff3b0';
       pen.font = `900 ${s}px ${FONT}`;
-      pen.fillText('數學大師', x, y + size * 0.82 + s * 0.8);
+      pen.fillText(honour, x, y + size * 0.82 + s * 0.8);
     }
     pen.restore();
   }

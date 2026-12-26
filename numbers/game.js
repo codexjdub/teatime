@@ -1,7 +1,7 @@
 import { goHome, isOpen, say } from '../shared/dialog.js';
-import { best, keepBest } from '../shared/records.js';
+import { finish } from '../shared/finish.js';
+import { best, timeText } from '../shared/records.js';
 import { load, save } from '../shared/storage.js';
-import { celebrate, prepareSound } from './celebration.js';
 import { LEVELS, isRight, isValidPuzzle, makePuzzle, shuffled } from './logic.js';
 
 const HINTS = 3;
@@ -39,7 +39,6 @@ const isOpenSquare = (square) => {
   const tile = tileAt(square);
   return !puzzle.numbers[square].given && !(tile && tile.locked);
 };
-const timeText = (time) => [Math.floor(time / 60), time % 60].map((n) => String(n).padStart(2, '0')).join(':');
 const clockText = () => timeText(seconds);
 
 /* Saving */
@@ -159,24 +158,6 @@ function draw() {
 
 /* Playing */
 
-function celebrateExpert(time, records) {
-  const middles = [...signs, ...squares].map((element) => {
-    const { left, top, width, height } = element.getBoundingClientRect();
-    return { x: left + width / 2, y: top + height / 2, size: width, text: element.textContent };
-  });
-  $('app').inert = true;
-  const party = celebrate({
-    squares: middles,
-    onEnd: () => say({
-      title: '專家級完成！',
-      text: `用時 ${time}`,
-      ...records,
-      buttons: [['再玩一局', () => { party.stop(); newPuzzle('expert'); }], ['返回主頁', goHome]],
-      look: 'festive',
-    }),
-  });
-}
-
 function finishMove() {
   picked = null;
   aimed = null;
@@ -186,27 +167,18 @@ function finishMove() {
     return;
   }
   running = false;
-  const time = clockText();
   const done = level;
-  const { before, beaten } = keepBest(done, seconds, true);
-  const records = {
-    best: before === null ? '' : `${beaten ? '舊紀錄' : '最快'} ${timeText(before)}`,
-    record: beaten,
-  };
   save('numbers', { level });
-  if (done === 'expert' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    prepareSound();
-    setTimeout(celebrateExpert, 400, time, records);
-    return;
-  }
-  setTimeout(() => {
-    say({
-      title: '全部答對了！',
-      text: `${LEVELS[done].name}，用時 ${time}`,
-      ...records,
-      buttons: [['再玩一局', () => newPuzzle(done)], ['換難度', chooseLevel], ['返回主頁', goHome]],
-    });
-  }, 700);
+  finish({
+    record: done,
+    level: LEVELS[done].name,
+    seconds,
+    isExpert: done === 'expert',
+    honour: '數學大師',
+    elements: [...signs, ...squares],
+    again: () => newPuzzle(done),
+    choose: chooseLevel,
+  });
 }
 
 // Moves a tile to a square, or back under the grid when `square` is null.

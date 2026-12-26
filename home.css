@@ -79,8 +79,11 @@ nav {
   font-weight: 500;
 }
 
+/* Three games side by side on a tablet */
 @media (min-width: 700px) {
-  main { padding: 60px 30px 64px; }
+  main { padding: 60px 16px 64px; }
+  .game { flex-basis: 210px; margin: 8px; padding: 22px 8px 20px; }
+  .art { width: 190px; height: 95px; }
   h1 { font-size: 78px; }
   .greeting { margin-bottom: 42px; font-size: 28px; }
 }

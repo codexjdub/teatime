@@ -1,0 +1,156 @@
+.grid {
+  border: 3px solid #3d3423;
+  box-sizing: content-box;
+}
+
+/* The thick lines between the boxes */
+.line {
+  position: absolute;
+  z-index: 2;
+  width: 3px;
+  height: 100%;
+  background: #3d3423;
+  pointer-events: none;
+}
+
+.line.across {
+  width: 100%;
+  height: 3px;
+}
+
+.square {
+  padding: 0;
+  border-color: #a58d63;
+  cursor: pointer;
+}
+
+/* The row, column and box of the chosen square */
+.square.near {
+  background: #ffdfa3;
+}
+
+.square.blank.near:not(.fixed) {
+  background: #dbe8ff;
+}
+
+.square.filled.near {
+  background: #c3d7ff;
+}
+
+/* The same number elsewhere */
+.square.same:not(.wrong) {
+  background: #ffe600;
+}
+
+.square.filled.same:not(.wrong)::before {
+  background: #fffbd0;
+}
+
+.square.aimed.filled::before {
+  background: none;
+  box-shadow: none;
+}
+
+.square.filled.wrong {
+  background: #ffd9d4;
+  color: #c3201a;
+}
+
+.square.filled.wrong::before {
+  box-shadow: 0 2px 0 #e79a90;
+}
+
+/* Small notes in an empty square, each digit in its own place */
+.square.notes {
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  padding: 2px;
+  color: #35528f;
+  font-size: calc(var(--cell) * 0.3);
+}
+
+.notes span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+/* The number keys: the sizes are set by game.js. */
+.keys {
+  display: grid;
+  grid-template-columns: repeat(var(--per-row), var(--key));
+  grid-gap: 7px;
+  justify-content: center;
+  padding: 11px 0;
+}
+
+.keys button {
+  height: var(--key-height);
+  border: 1.5px solid var(--blue-line);
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 3px 0 var(--blue-shade);
+  color: var(--blue);
+  font: 700 calc(var(--key-height) * 0.58)/1 var(--numbers);
+  touch-action: none;
+}
+
+.keys button:active {
+  box-shadow: 0 1px 0 var(--blue-shade);
+  transform: translateY(2px);
+}
+
+.keys button.picked {
+  background: #dfe9ff;
+  box-shadow: 0 0 0 3px #2f63c9;
+}
+
+/* Small digits, as the keys now write notes. */
+.keys.noting button {
+  font-size: calc(var(--key-height) * 0.36);
+}
+
+.keys #clear {
+  border-color: var(--edge);
+  box-shadow: 0 3px 0 var(--edge);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 20px;
+}
+
+.keys button:disabled,
+.keys #clear:disabled {
+  border-color: var(--edge);
+  background: #ebe7ea;
+  box-shadow: none;
+  color: #9a96a6;
+  cursor: default;
+}
+
+.keys.beside #clear {
+  grid-column: 1 / -1;
+  height: 56px;
+}
+
+.tools [aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.tools {
+  justify-content: center;
+}
+
+@media (min-width: 700px) and (min-height: 600px) {
+  .keys { padding: 14px 0 16px; }
+}
+
+@media (orientation: landscape) {
+  .side { width: 350px; }
+}
+
+@media (orientation: landscape) and (max-height: 420px) {
+  .keys { grid-gap: 5px; padding: 0 0 8px; }
+}

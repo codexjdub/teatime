@@ -2,6 +2,8 @@
 
 import { load, save } from './storage.js';
 
+export const timeText = (time) => [Math.floor(time / 60), time % 60].map((n) => String(n).padStart(2, '0')).join(':');
+
 // The best result so far, or null if there is none yet.
 export function best(name) {
   const value = (load('records') || {})[name];
