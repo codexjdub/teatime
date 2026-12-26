@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>麻雀配對 · 下午茶</title>
+  <meta name="description" content="找出兩隻一樣的牌">
+  <meta name="theme-color" content="#fdf3dc">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="下午茶">
+  <link rel="stylesheet" href="../shared/cafe.css">
+  <link rel="stylesheet" href="mahjong.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header>
+      <a class="round" href="../" aria-label="返回主頁">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500L12 4l9 7.500M6 10v9.500h4.500V14h3v5.500H18V10"/></svg>
+      </a>
+      <h1>麻雀配對</h1>
+      <p class="count" aria-live="polite">尚餘 <b id="count"></b> 隻</p>
+      <button class="round" id="help" type="button" aria-label="玩法">？</button>
+    </header>
+    <main class="table" id="table"><div class="board" id="board"></div></main>
+    <footer>
+      <button class="button" id="hint" type="button">提示</button>
+      <button class="button" id="undo" type="button">復原</button>
+      <button class="button" id="shuffle" type="button">洗牌</button>
+      <button class="button quiet" id="new" type="button">新局</button>
+    </footer>
+  </div>
+  <div class="overlay" id="overlay" hidden>
+    <div class="note" id="note" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="note-title" aria-describedby="note-text">
+      <div class="note-tiles" id="note-tiles"></div>
+      <h2 id="note-title"></h2>
+      <p id="note-text"></p>
+      <div id="note-buttons"></div>
+    </div>
+  </div>
+  <script type="module" src="game.js"></script>
+  <script type="module" src="../shared/offline.js"></script>
+</body>
+</html>
