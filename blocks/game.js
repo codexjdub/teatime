@@ -1,4 +1,5 @@
 import { goHome, isOpen, say } from '../shared/dialog.js';
+import { best, keepBest } from '../shared/records.js';
 import { load, save } from '../shared/storage.js';
 import { COLUMNS, ROWS, SHAPES, drop, eachBlock, isResting, isValidGame, land, landingPiece, lower, move, newGame, turn } from './logic.js';
 import { makeEffects } from './effects.js';
@@ -14,6 +15,7 @@ const SPEEDS = {
 };
 const HOLD_MS = 240; // before a held button starts repeating
 const REPEAT_MS = 75;
+const OVER_MS = 700; // before the message at the end of a game
 const HOW_TO = '左右拖，或按左、右：移動\n點一下，或按轉：轉方向\n向下掃，或按落地：直接落下';
 
 const $ = (id) => document.getElementById(id);
@@ -26,6 +28,7 @@ const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 let game;
 let speed = 'slow';
 let running = false;
+let toBeat = null; // the best score of earlier games
 let cleared = 0; // rows cleared so far, to notice new ones
 let fallen = 0; // time since the piece last moved down
 let rested = 0; // time since the piece touched down
@@ -34,6 +37,9 @@ let cell = 24;
 let nextCell = 18;
 let boardPen;
 let nextPen;
+
+const withCommas = (score) => score.toLocaleString('en');
+const topScore = () => Math.max(toBeat, game.score);
 
 /* Drawing */
 
@@ -75,7 +81,8 @@ function draw() {
   nextPen.clearRect(0, 0, nextCell * 4, nextCell * 2);
   eachBlock({ cells: shape, x: (4 - shape[0].length) / 2, y: (2 - shape.length) / 2 },
     (x, y) => drawBlock(nextPen, x * nextCell, y * nextCell, nextCell, COLOURS[game.next]));
-  $('score').textContent = game.score.toLocaleString('en');
+  $('score').textContent = withCommas(game.score);
+  $('best-score').textContent = withCommas(topScore());
   $('lines').textContent = game.lines;
 }
 
@@ -106,6 +113,8 @@ function layOut() {
   let top;
   let button;
   const wide = width >= 560;
+  $('best').hidden = toBeat === null;
+  $('score-box').classList.toggle('long', !wide && topScore() >= 10000);
   if (wide) {
     const roomForSides = width >= 700 ? 374 : 300;
     cell = Math.floor(Math.min((height - 22) / ROWS, (width - roomForSides) / COLUMNS));
@@ -162,7 +171,11 @@ function layOut() {
 const store = () => save('blocks', { speed, sound: soundMode(), game: game.over ? null : game });
 
 function begin(fresh) {
-  if (fresh) game = newGame();
+  if (fresh) {
+    if (game.score) keepBest('blocks', game.score); // a game given up halfway counts too
+    game = newGame();
+  }
+  toBeat = best('blocks');
   fallen = rested = 0;
   finger = null;
   cleared = game.lines;
@@ -170,7 +183,7 @@ function begin(fresh) {
   running = true;
   startMusic();
   store();
-  draw();
+  layOut(); // the best score may be new
 }
 
 function afterLanding() {
@@ -184,9 +197,13 @@ function afterLanding() {
     running = false;
     stopMusic();
     playSound('over');
-    say({
+    const { before: old, beaten } = keepBest('blocks', game.score);
+    // Wait a moment, as the player may still be tapping.
+    setTimeout(say, OVER_MS, {
       title: '這一局完了',
-      text: `分數 ${game.score.toLocaleString('en')}，消去 ${game.lines} 行`,
+      text: `分數 ${withCommas(game.score)}，消去 ${game.lines} 行`,
+      best: old === null ? '' : `${beaten ? '舊紀錄' : '最高分'} ${withCommas(old)}`,
+      record: beaten,
       buttons: [['再玩一局', () => begin(true)], ['返回主頁', goHome]],
     });
   }
@@ -199,6 +216,7 @@ function landWith(landing) {
   const full = grid.map((_, y) => y).filter((y) => grid[y].every(Boolean));
   const { score } = game;
   landing(game);
+  if (withCommas(score).length !== withCommas(game.score).length) layOut(); // the score got wider
   if (full.length && !calm.matches) effects.start(full, game.score - score);
 }
 
@@ -357,6 +375,7 @@ window.addEventListener('pagehide', () => { if (running) store(); });
 window.addEventListener('resize', layOut);
 
 const saved = load('blocks') || {};
+toBeat = best('blocks');
 chooseSound(saved.sound);
 chooseSpeed(SPEEDS[saved.speed] ? saved.speed : 'slow');
 if (isValidGame(saved.game)) {

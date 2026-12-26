@@ -1,4 +1,5 @@
 import { goHome, isOpen, say } from '../shared/dialog.js';
+import { best, keepBest } from '../shared/records.js';
 import { load, save } from '../shared/storage.js';
 import { celebrate, prepareSound } from './celebration.js';
 import { LEVELS, isRight, isValidPuzzle, makePuzzle, shuffled } from './logic.js';
@@ -38,7 +39,8 @@ const isOpenSquare = (square) => {
   const tile = tileAt(square);
   return !puzzle.numbers[square].given && !(tile && tile.locked);
 };
-const clockText = () => [Math.floor(seconds / 60), seconds % 60].map((n) => String(n).padStart(2, '0')).join(':');
+const timeText = (time) => [Math.floor(time / 60), time % 60].map((n) => String(n).padStart(2, '0')).join(':');
+const clockText = () => timeText(seconds);
 
 /* Saving */
 
@@ -157,7 +159,7 @@ function draw() {
 
 /* Playing */
 
-function celebrateExpert(time) {
+function celebrateExpert(time, records) {
   const middles = [...signs, ...squares].map((element) => {
     const { left, top, width, height } = element.getBoundingClientRect();
     return { x: left + width / 2, y: top + height / 2, size: width, text: element.textContent };
@@ -168,6 +170,7 @@ function celebrateExpert(time) {
     onEnd: () => say({
       title: '專家級完成！',
       text: `用時 ${time}`,
+      ...records,
       buttons: [['再玩一局', () => { party.stop(); newPuzzle('expert'); }], ['返回主頁', goHome]],
       look: 'festive',
     }),
@@ -185,16 +188,22 @@ function finishMove() {
   running = false;
   const time = clockText();
   const done = level;
+  const { before, beaten } = keepBest(done, seconds, true);
+  const records = {
+    best: before === null ? '' : `${beaten ? '舊紀錄' : '最快'} ${timeText(before)}`,
+    record: beaten,
+  };
   save('numbers', { level });
   if (done === 'expert' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     prepareSound();
-    setTimeout(celebrateExpert, 400, time);
+    setTimeout(celebrateExpert, 400, time, records);
     return;
   }
   setTimeout(() => {
     say({
       title: '全部答對了！',
       text: `${LEVELS[done].name}，用時 ${time}`,
+      ...records,
       buttons: [['再玩一局', () => newPuzzle(done)], ['換難度', chooseLevel], ['返回主頁', goHome]],
     });
   }, 700);
@@ -386,7 +395,8 @@ function chooseLevel() {
   const playing = running;
   running = false;
   const names = Object.keys(LEVELS);
-  const buttons = names.map((name) => [LEVELS[name].name, () => newPuzzle(name)]);
+  const fastest = (name) => (best(name) === null ? '' : `最快 ${timeText(best(name))}`);
+  const buttons = names.map((name) => [LEVELS[name].name, () => newPuzzle(name), fastest(name)]);
   if (playing) buttons.push(['繼續這一局', resume]);
   say({ title: '選擇難度', text: playing ? '選擇後會開始新的一局。' : HOW_TO, buttons, main: names.indexOf(level) });
 }

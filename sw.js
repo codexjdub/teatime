@@ -16,6 +16,7 @@ const FILES = [
   'shared/style.css',
   'shared/dialog.js',
   'shared/offline.js',
+  'shared/records.js',
   'shared/storage.js',
   'shared/version.js',
   'blocks/',

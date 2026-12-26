@@ -1,7 +1,14 @@
-// A message over the game. `buttons` is a list of [name, action]; `main` says which stands out,
-// and `look` can add a class for a different look.
+// A message over the game. `buttons` is a list of [name, action], or [name, action, note] for
+// a small note on the button; `main` says which stands out. `best` is a line about the best
+// result, `record` celebrates a new one, and `look` can add a class for a different look.
 
 import { VERSION } from './version.js';
+
+// Stars around the message for a new record: across and down as a share of it, and the size.
+const STARS = [
+  [4, 1, 84], [94, 3, 104], [52, -12, 60], [80, -16, 40], [14, -14, 46], [0, 50, 48], [101, 60, 58], [11, 107, 66],
+  [70, 109, 44], [-14, 24, 56], [115, 32, 48], [-10, 84, 40], [113, 90, 72], [32, -30, 44], [68, -34, 66], [42, 124, 54],
+];
 
 let overlay = null;
 
@@ -14,30 +21,54 @@ export function close() {
   document.getElementById('app').inert = false;
 }
 
-export function say({ title, text = '', buttons, main = 0, look = '' }) {
+export function say({ title, text = '', buttons, best = '', record = false, main = 0, look = '' }) {
   close();
   overlay = document.createElement('div');
   overlay.className = `overlay ${look}`;
-  overlay.innerHTML = '<div class="note" role="dialog" aria-modal="true" aria-labelledby="note-title" tabindex="-1">'
-    + '<h2 id="note-title"></h2><p></p><div class="note-buttons"></div><small class="version"></small></div>';
+  overlay.innerHTML = '<div class="stage"><div class="note" role="dialog" aria-modal="true" aria-labelledby="note-title" tabindex="-1">'
+    + '<div class="record">新紀錄！</div><h2 id="note-title"></h2><p></p><div class="best"></div>'
+    + '<div class="note-buttons"></div><small class="version"></small></div></div>';
+  const note = overlay.querySelector('.note');
+  overlay.querySelector('.record').hidden = !record;
   overlay.querySelector('h2').textContent = title;
   overlay.querySelector('p').textContent = text;
   overlay.querySelector('p').hidden = !text;
+  overlay.querySelector('.best').textContent = best;
+  overlay.querySelector('.best').hidden = !best;
   overlay.querySelector('.version').textContent = VERSION;
-  buttons.forEach(([name, action], i) => {
+  // A touch that began before the message came must not press a button on it.
+  const opened = performance.now();
+  let touched = false;
+  overlay.addEventListener('pointerdown', () => { touched = true; });
+  const hasNotes = buttons.some((button) => button[2]);
+  buttons.forEach(([name, action, small], i) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = name;
     if (i === main) button.className = 'main';
-    button.addEventListener('click', () => {
+    if (hasNotes && small !== undefined) {
+      button.classList.add('noted');
+      button.appendChild(document.createElement('small')).textContent = small;
+    }
+    button.addEventListener('click', (event) => {
+      const stray = event.detail !== 0 && !touched && performance.now() - opened < 1000; // 0 is a keyboard
+      if (stray) return;
       close();
       action();
     });
     overlay.querySelector('.note-buttons').appendChild(button);
   });
+  if (record) {
+    STARS.forEach(([across, down, size], i) => {
+      const star = document.createElement('i');
+      star.className = 'star';
+      star.style.cssText = `left:${across}%;top:${down}%;width:${size}px;height:${size}px;margin:${-size / 2}px;animation-delay:${(i * 7) % 16 / 14}s`;
+      note.appendChild(star);
+    });
+  }
   document.body.appendChild(overlay);
   document.getElementById('app').inert = true;
-  overlay.firstChild.focus();
+  note.focus();
 }
 
 export const goHome = () => { window.location.href = '../'; };

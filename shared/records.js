@@ -1,0 +1,18 @@
+// The best score and the fastest times, kept on this device.
+
+import { load, save } from './storage.js';
+
+// The best result so far, or null if there is none yet.
+export function best(name) {
+  const value = (load('records') || {})[name];
+  return Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+// Keeps `value` if it is the best so far. Gives the earlier best, and whether it was beaten;
+// a first result beats nothing. `lowest` is for times, where less is better.
+export function keepBest(name, value, lowest = false) {
+  const before = best(name);
+  const better = before === null || (lowest ? value < before : value > before);
+  if (better) save('records', { ...load('records'), [name]: value });
+  return { before, beaten: better && before !== null };
+}
