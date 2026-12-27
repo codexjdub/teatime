@@ -2,6 +2,7 @@
 
 import { goHome, say } from '../shared/dialog.js';
 import { conclude } from '../shared/finish.js';
+import { TRIUMPH } from '../shared/levels.js';
 import { best, keepBest } from '../shared/records.js';
 import { playSound } from '../shared/sounds.js';
 import { canRead, onVoices, read, stopReading } from '../shared/speech.js';
@@ -147,7 +148,7 @@ function end() {
   conclude({
     game: 'sayings',
     plain: { title: score === ROUND ? '全部啱晒！' : '十題完成！', text: `${LEVELS[done].name}，${count}` },
-    festive: done === 'expert' && score >= SHOW_FROM ? { title: '專家級完成！', text: count } : null,
+    festive: done === 'expert' && score >= SHOW_FROM ? { title: TRIUMPH, text: count } : null,
     results: {
       best: before === null ? '' : `${beaten ? '舊紀錄' : '最佳'} ${before} 題`,
       record: beaten,
@@ -190,7 +191,7 @@ function chooseLevel() {
   if (round) buttons.push(['繼續這一局', draw]);
   say({
     title: '選擇難度',
-    text: round ? '選擇後會開始新的一局。' : '揀出啱嘅答案，每局十題。\n專家級每題只可以揀一次。',
+    text: round ? '選擇後會開始新的一局。' : `揀出啱嘅答案，每局十題。\n${LEVELS.expert.name}級每題只可以揀一次。`,
     buttons,
     main: names.indexOf(level),
   });

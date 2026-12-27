@@ -3,6 +3,7 @@
 
 import { celebrate, prepareSound } from './celebration.js';
 import { goHome, say } from './dialog.js';
+import { TRIUMPH } from './levels.js';
 import { countFinished, keepBest, timeText } from './records.js';
 import { isSoundOn, playSound } from './sounds.js';
 
@@ -53,7 +54,7 @@ export function finish({ record, level, seconds, isExpert, ...rest }) {
   const time = `用時 ${timeText(seconds)}`;
   conclude({
     plain: { title: '全部答對了！', text: `${level}，${time}` },
-    festive: isExpert ? { title: '專家級完成！', text: time } : null,
+    festive: isExpert ? { title: TRIUMPH, text: time } : null,
     results: {
       best: before === null ? '' : `${beaten ? '舊紀錄' : '最快'} ${timeText(before)}`,
       record: beaten,
