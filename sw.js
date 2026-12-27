@@ -172,6 +172,9 @@ self.addEventListener('activate', (event) => {
 async function respond(event) {
   const { request } = event;
   const cache = await caches.open(CACHE);
+  // A picture never changes under the same name, so a kept one need not be asked for again.
+  const picture = request.url.includes('/jigsaw/pictures/') && await cache.match(request);
+  if (picture) return picture;
   const network = fetch(request).then((response) => {
     if (response.ok) event.waitUntil(cache.put(request, response.clone()));
     return response;

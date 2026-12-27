@@ -606,7 +606,9 @@ for (const [id, pictures] of [['views', VIEWS], ['nature', NATURE], ['paintings'
   jump.addEventListener('click', () => heading.scrollIntoView({ behavior: 'smooth' }));
   $('jumps').append(jump);
 }
-keepPictures().catch(() => {}); // no connection: at the next visit
+window.addEventListener('load', () => { // once the album is drawn, so as not to hold it up
+  keepPictures().catch(() => {}); // no connection: at the next visit
+});
 
 restore().then((isUnfinished) => {
   showAlbum();

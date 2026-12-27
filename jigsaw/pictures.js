@@ -1,5 +1,6 @@
 // The pictures that come with the game, all free of copyright: see CREDITS.md. Each is two files in
 // the folder pictures: `name.jpg`, 1600 pixels long, and `name-small.jpg` for the album.
+// sw.js keeps them for good: a picture that is changed needs a new name.
 export const VIEWS = {
   guilin: ['灕江山水'],
   creek: ['石橋秋色'],
