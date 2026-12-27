@@ -206,7 +206,7 @@ function finishMove(sound, before = null) {
     level: game.levels[done].name,
     seconds,
     isExpert: done === 'expert',
-    honour: game.honour,
+    show: { honour: game.honour },
     elements: [...signs, ...squares],
     again: () => newPuzzle(done),
     choose: chooseLevel,

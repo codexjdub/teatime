@@ -8,6 +8,7 @@ const PUZZLES = [
   { game: 'sudoku', title: '數獨', label: '最快', show: timeText },
   { game: 'idioms', title: '成語填字', label: '最快', show: timeText },
   { game: 'sayings', title: '廣東俗語', label: '最佳', show: (count) => `${count} 題` },
+  { game: 'jigsaw', title: '相片拼圖', label: '最快', show: timeText },
 ];
 
 const STAR = '<path class="badge" d="M24 10.5l2.3 4.9 5.3.6-3.9 3.7 1 5.3-4.7-2.6-4.7 2.6 1-5.3-3.9-3.7 5.3-.6z"/>';

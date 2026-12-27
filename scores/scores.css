@@ -34,7 +34,10 @@ main {
 }
 
 .card {
-  padding: 5px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4px 12px;
   border: 2px solid var(--edge);
   border-radius: 16px;
   background: #fff;
@@ -83,10 +86,9 @@ strong {
 
 /* The shelf runs under the feet of the cups, which end at 92% of their pictures. */
 .shelf {
-  --cup: 33px;
+  --cup: 29px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-top: 2px;
   padding: 0;
   background: linear-gradient(#d9b98a, #c49c65) 0 calc(var(--cup) * 0.92) / 100% 4px no-repeat;
   list-style: none;
@@ -99,7 +101,7 @@ strong {
 }
 
 .shelf span {
-  margin-top: 4px;
+  margin-top: 3px;
   color: #5b5570;
   font-size: 15px;
   font-weight: 500;
@@ -122,10 +124,10 @@ strong {
 .missing { fill: none; stroke: #b9b2c6; stroke-dasharray: 3 3; }
 .badge { fill: #c8322b; stroke: none; }
 
-/* Taller phones */
-@media (max-width: 599px) and (min-height: 730px) {
-  .shelf { --cup: 40px; }
-  .card { padding: 8px 12px; }
+/* Taller phones, opened from the home screen icon; see home.css */
+@media (max-width: 599px) and (min-height: 890px) {
+  .shelf { --cup: 36px; }
+  .card { padding: 6px 12px; }
 }
 
 /* Narrow phones, with room for a score of six figures */
@@ -142,30 +144,42 @@ strong {
   .top strong { margin-left: 5px; font-size: 19px; }
 }
 
-/* Two in a row when there is room beside each other, under the score of 俄羅斯方塊 */
-@media (min-width: 900px), (min-width: 560px) and (max-height: 420px) {
+/* Two in a row when there is room beside each other */
+@media (min-width: 700px), (min-width: 560px) and (max-height: 420px) {
   main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .card:first-child { grid-column: 1 / 3; }
+  .label { margin-left: 8px; }
+  .top strong { font-size: 20px; }
 }
 
 @media (min-width: 700px) and (min-height: 600px) {
   header { height: 70px; }
   h1 { font-size: 27px; }
-  main { grid-gap: 10px; padding: 14px 60px; }
-  .card { padding: 9px 24px; border-radius: 20px; }
-  .art { width: 104px; height: 52px; margin-right: 18px; }
-  h2 { font-size: 30px; }
-  .label { margin-left: 22px; font-size: 22px; }
-  .top strong { font-size: 36px; }
-  .shelf { --cup: 56px; background-size: 100% 6px; }
+  main { grid-gap: 16px; padding: 16px; }
+  .card { padding: 14px 18px; border-radius: 20px; }
+  .top { flex-wrap: wrap; justify-content: space-between; }
+  .art { width: 104px; height: 52px; margin-right: 14px; }
+  h2 { flex: 1 0 calc(100% - 118px); margin: 0; font-size: 30px; }
+  .label { margin: 10px 0 0; font-size: 22px; }
+  .top strong { margin: 10px 0 0; font-size: 36px; }
+  .shelf { --cup: 56px; margin-top: 8px; background-size: 100% 6px; }
   .shelf span { margin-top: 9px; font-size: 20px; }
-  .shelf strong { font-size: 25px; }
+  .shelf strong { font-size: 23px; }
 }
 
 @media (min-width: 900px) and (min-height: 600px) {
-  main { grid-gap: 16px; padding: 16px 22px; }
-  .card { padding: 14px 20px; }
-  .art { margin-right: 14px; }
-  h2 { font-size: 27px; }
-  .label { margin-left: 14px; font-size: 20px; }
+  main { padding: 12px 16px; }
+  .card { padding: 8px 20px; }
+  .top { flex-wrap: nowrap; }
+  h2 { flex: none; margin-right: auto; font-size: 27px; }
+  .label { margin: 0 0 0 14px; font-size: 20px; }
+  .top strong { margin: 0 0 0 8px; font-size: 30px; }
+  .shelf { margin-top: 0; }
+}
+
+/* A low laptop window */
+@media (min-width: 900px) and (min-height: 600px) and (max-height: 700px) {
+  main { grid-gap: 10px; }
+  .card { padding: 5px 20px; }
+  .shelf { --cup: 46px; }
+  .shelf span { margin-top: 4px; }
 }

@@ -6,8 +6,8 @@ const GOLDS = ['#fff3b0', '#ffd84d', '#f7a928'];
 const FONT = '"PingFang HK", "PingFang TC", "Noto Sans HK", "Noto Sans CJK HK", "Microsoft JhengHei", sans-serif';
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
-// Numbers and characters fly about as gold tiles; signs do not.
-const isTile = (text) => /[\d\u4e00-\u9fff]/.test(text);
+// Numbers, characters and pieces of a picture fly about as gold tiles; signs do not.
+const isTile = (text) => typeof text !== 'string' || /[\d\u4e00-\u9fff]/.test(text);
 const clamp = (n) => Math.max(0, Math.min(1, n));
 const easeIn = (n) => n * n * n;
 const bounce = (n) => {
@@ -123,10 +123,14 @@ export function prepareSound() {
 }
 
 // `squares` is where the solved puzzle is on the screen: [{ x, y, size, text }], from the middle
-// of each square. `points` is the score out of 100. `honour` is what the player is called under
-// the title. `onEnd` is called once, when the show is over or skipped; the lights go on behind
+// of each square; instead of a text it can have a canvas with a piece of a picture. `points` is
+// the score out of 100. `title` stands in big letters, with `honour`, what the player is called,
+// under it, and the four characters of `wish` hang on the lanterns. `onEnd` is called once, when the show is over or skipped; the lights go on behind
 // the closing message until `stop` is called.
-export function celebrate({ squares, points = 100, honour, isSilent, onEnd }) {
+export function celebrate({
+  squares, points = 100, title = points === 100 ? '全部答對！' : '真係犀利！', honour,
+  wish = points === 100 ? '恭喜全對' : '恭喜恭喜', isSilent, onEnd,
+}) {
   const stage = document.createElement('div');
   stage.className = 'party';
   const canvas = document.createElement('canvas');
@@ -311,11 +315,13 @@ export function celebrate({ squares, points = 100, honour, isSilent, onEnd }) {
     pen.strokeStyle = '#b8640f';
     pen.lineWidth = Math.max(1, size * 0.04);
     pen.stroke();
-    pen.fillStyle = '#9c1f12';
-    pen.textAlign = 'center';
-    pen.textBaseline = 'middle';
-    pen.font = `700 ${size * (String(text).length > 2 ? 0.42 : 0.56)}px ${/\d/.test(text) ? 'Arial, sans-serif' : FONT}`;
-    pen.fillText(text, 0, size * 0.04);
+    if (typeof text === 'string') {
+      pen.fillStyle = '#9c1f12';
+      pen.textAlign = 'center';
+      pen.textBaseline = 'middle';
+      pen.font = `700 ${size * (text.length > 2 ? 0.42 : 0.56)}px ${/\d/.test(text) ? 'Arial, sans-serif' : FONT}`;
+      pen.fillText(text, 0, size * 0.04);
+    } else pen.drawImage(text, -size * 0.42, -size * 0.42, size * 0.84, size * 0.84);
     pen.restore();
   }
   function drawHead(x, y, angle, s, beat) {
@@ -582,7 +588,6 @@ export function celebrate({ squares, points = 100, honour, isSilent, onEnd }) {
   }
 
   function drawTitle(t) {
-    const text = points === 100 ? '全部答對！' : '真係犀利！';
     const size = titleSize();
     const { x, y } = middle();
     pen.save();
@@ -601,13 +606,13 @@ export function celebrate({ squares, points = 100, honour, isSilent, onEnd }) {
       pen.fill();
     }
     pen.globalAlpha = 1;
-    [...text].forEach((letter, i) => {
+    [...title].forEach((letter, i) => {
       const n = clamp((t - i * 0.11) / 0.5);
       if (n <= 0) return;
       const grow = bounce(n) * (1 + Math.sin(t * 3 - i * 0.7) * 0.025);
       pen.save();
       pen.translate(
-        x + (i - (text.length - 1) / 2) * size * 1.02,
+        x + (i - (title.length - 1) / 2) * size * 1.02,
         y + (1 - n) * -H * 0.3 + Math.sin(t * 2.4 - i * 0.6) * size * 0.05,
       );
       pen.scale(grow, grow);
@@ -783,7 +788,7 @@ export function celebrate({ squares, points = 100, honour, isSilent, onEnd }) {
   }
   at(DRAGON + 1.5, () => {
     const size = Math.min(W * 0.075, 52);
-    [...'恭喜全對'].forEach((text, i) => {
+    [...wish].forEach((text, i) => {
       lanterns.push({
         text,
         size,

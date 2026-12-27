@@ -1,0 +1,331 @@
+/* 相片拼圖: the album, the board, and the tray with the loose pieces. game.js sets the sizes. */
+
+/* The album scrolls when there are many photos. */
+#album {
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 14px 18px;
+  text-align: center;
+}
+
+#album h2 {
+  font-size: 27px;
+  line-height: 1.3;
+}
+
+#about {
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.wide {
+  display: block;
+  min-width: 190px;
+  height: 52px;
+  margin: 14px auto 0;
+  padding: 0 24px;
+  border: 2px solid var(--edge);
+  border-radius: 17px;
+  background: #fff;
+  font-size: 20px;
+}
+
+#back {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.pictures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-gap: 16px;
+  max-width: 900px;
+  margin: 14px auto 0;
+}
+
+/* Every picture has a place of 4 by 3, and an upright one stands in the middle of it. */
+.picture {
+  position: relative;
+  display: block;
+  width: 100%;
+  border: 3px solid #fff;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 0 2px var(--edge);
+}
+
+.picture::before {
+  content: "";
+  display: block;
+  padding-top: 75%;
+}
+
+.picture img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 11px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.picture b {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #c8322b;
+  color: #fff;
+}
+
+.add {
+  border: 3px dashed #7f9fdb;
+  box-shadow: none;
+  color: #1c55c4;
+  font-size: 20px;
+}
+
+.add span {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.add .icon {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+}
+
+/* Lies over the whole place, so that tapping anywhere opens the photos. */
+.add input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
+}
+
+.add:focus-within {
+  border-style: solid;
+}
+
+/* Playing: the board is as large as it can be, and the tray gets the rest. */
+#play {
+  position: relative;
+  padding: 10px;
+}
+
+.area {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#board {
+  display: block;
+  border: 4px solid #b79a6c;
+  border-radius: 8px;
+  background: #e6dac6;
+}
+
+.side {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  margin-top: 10px;
+  border: 0;
+}
+
+.tray {
+  flex: 1 1 0;
+  min-height: 0;
+  border: 2px solid #a3b4d4;
+  border-radius: 14px;
+  background: #cbd7ea; /* dark enough for white pieces */
+}
+
+.controls {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 10px;
+}
+
+.controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  height: 48px;
+  padding: 0 14px;
+  border: 2px solid var(--edge);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 0 var(--edge);
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+.controls #peek {
+  min-width: 128px;
+  margin-left: 14px;
+}
+
+#peek .icon {
+  margin-right: 6px;
+}
+
+#peek[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  box-shadow: none;
+  color: #fff;
+}
+
+#page {
+  min-width: 92px;
+  font-size: 17px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* With one tray left there is nothing to turn to. */
+.controls.single #before,
+.controls.single #after,
+.controls.single #page {
+  display: none;
+}
+
+.controls.single #peek {
+  margin-left: 0;
+}
+
+.piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+
+.piece.picked {
+  filter: drop-shadow(0 0 3px #1457d9) drop-shadow(0 0 4px #1457d9);
+}
+
+.piece.held {
+  z-index: 3;
+}
+
+.piece.gliding {
+  z-index: 2;
+  transition: transform 0.18s ease-out;
+}
+
+.piece.home {
+  animation: home 0.5s;
+}
+
+@keyframes home {
+  50% { filter: brightness(1.45); }
+}
+
+/* The solved picture in squares, ready to turn over in the show */
+.tile {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* The picture in the closing message */
+.note .whole {
+  display: block;
+  max-width: 100%;
+  max-height: 90px;
+  max-height: max(90px, min(340px, calc(100vh - 480px)));
+  margin: 0 auto 12px;
+  border: 4px solid #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 0 2px var(--edge);
+}
+
+@media (max-width: 374px) {
+  #album { padding: 12px 10px; }
+  .pictures { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-gap: 14px; }
+  #play { padding: 7px; }
+  .side { margin-top: 7px; }
+  .controls { padding-top: 7px; }
+  .controls button { min-width: 48px; height: 44px; padding: 0 8px; font-size: 16px; }
+  .controls #peek { min-width: 100px; margin-left: 8px; }
+  #page { min-width: 80px; font-size: 16px; }
+}
+
+@media (min-width: 700px) and (min-height: 600px) {
+  #album { padding: 26px 24px; }
+  #album h2 { font-size: 36px; }
+  #about { font-size: 23px; }
+  .wide { min-width: 240px; height: 62px; margin-top: 22px; font-size: 24px; }
+  .pictures { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); grid-gap: 26px; margin-top: 24px; }
+  .add { font-size: 26px; }
+  #play { padding: 16px; }
+  .side { margin-top: 16px; }
+  .controls { padding-top: 14px; }
+  .controls button { min-width: 76px; height: 60px; border-radius: 18px; font-size: 23px; }
+  .controls #peek { min-width: 172px; margin-left: 24px; }
+  #page { min-width: 136px; font-size: 23px; }
+}
+
+/* Held sideways: the tray beside the board */
+@media (orientation: landscape) {
+  .side { width: auto; margin: 0 0 0 12px; }
+  .controls { flex-wrap: wrap; }
+}
+
+/* A phone held sideways */
+@media (orientation: landscape) and (max-height: 420px) {
+  #play { padding: 6px 8px; }
+  .controls { padding-top: 6px; }
+  .controls button { min-width: 48px; height: 42px; font-size: 16px; }
+  .controls #peek { min-width: 112px; margin-left: 10px; }
+  #page { min-width: 84px; font-size: 16px; }
+  .note.pictured { max-width: 660px; padding: 12px 20px 12px 300px; }
+  .pictured .note-buttons { display: flex; }
+  .pictured button + button { margin-left: 10px; }
+  .note .whole { position: absolute; top: 50%; left: 20px; max-width: 262px; max-height: calc(100% - 40px); margin: 0; transform: translateY(-50%); }
+}
+
+@media (orientation: landscape) and (min-height: 600px) {
+  .controls { padding-top: 4px; }
+  .controls > * { margin-top: 10px; }
+  .controls #peek { margin-right: 20px; margin-left: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece.gliding { transition: none; }
+  .piece.home { animation: none; }
+}

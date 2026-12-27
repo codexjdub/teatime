@@ -1,8 +1,8 @@
 // A message over the game. `buttons` is a list of [name, action], or [name, action, note] for
 // a small note on the button; `main` says which stands out. `best` is a line about the best
 // result, `record` celebrates a new one, and `rank` announces a new rank in big letters; both have
-// stars around them, and `hasStars` adds them to any other message. `extra` is an element to show
-// under the text, and `look` can add a class for a different look.
+// stars around them, and `hasStars` adds them to any other message. `picture` is an element to show
+// above everything and `extra` one under the text, and `look` can add a class for a different look.
 
 import { VERSION } from './version.js';
 
@@ -23,7 +23,7 @@ export function close() {
   document.getElementById('app').inert = false;
 }
 
-export function say({ title, text = '', buttons, best = '', record = false, rank = '', hasStars = false, extra = null, main = 0, look = '' }) {
+export function say({ title, text = '', buttons, best = '', record = false, rank = '', hasStars = false, picture = null, extra = null, main = 0, look = '' }) {
   close();
   overlay = document.createElement('div');
   overlay.className = `overlay ${look}`;
@@ -39,6 +39,10 @@ export function say({ title, text = '', buttons, best = '', record = false, rank
   overlay.querySelector('.new-rank').hidden = !rank;
   overlay.querySelector('.best').textContent = best;
   overlay.querySelector('.best').hidden = !best;
+  if (picture) {
+    note.classList.add('pictured');
+    note.prepend(picture);
+  }
   if (extra) overlay.querySelector('.best').before(extra);
   overlay.querySelector('.version').textContent = VERSION;
   // A touch that began before the message came must not press a button on it.

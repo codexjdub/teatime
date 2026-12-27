@@ -198,7 +198,7 @@ function finishMove(sound, square = null) {
     level: LEVELS[done].name,
     seconds,
     isExpert: done === 'expert',
-    honour: '數獨大師',
+    show: { honour: '數獨大師' },
     elements: squares,
     again: () => newPuzzle(done),
     choose: chooseLevel,
