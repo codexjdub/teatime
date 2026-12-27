@@ -380,10 +380,10 @@ chooseSound(saved.sound);
 chooseSpeed(SPEEDS[saved.speed] ? saved.speed : 'slow');
 if (isValidGame(saved.game)) {
   game = saved.game;
-  say({ title: '繼續上一局？', text: HOW_TO, buttons: [['繼續', () => begin(false)], ['開始新局', () => begin(true)]] });
+  say({ title: '繼續上一局？', text: HOW_TO, buttons: [['繼續', () => begin(false)], ['開始新局', () => begin(true)], ['返回主頁', goHome]] });
 } else {
   game = newGame();
-  say({ title: '俄羅斯方塊', text: HOW_TO, buttons: [['開始', () => begin(false)]] });
+  say({ title: '俄羅斯方塊', text: HOW_TO, buttons: [['開始', () => begin(false)], ['返回主頁', goHome]] });
 }
 layOut();
 requestAnimationFrame(tick);

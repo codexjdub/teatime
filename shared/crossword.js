@@ -133,6 +133,7 @@ const rightSums = () => puzzle.sums.filter((sum) => {
   const values = sum.at.map(valueAt);
   return values.every(Boolean) && game.isRight(sum, values);
 });
+const isSolved = () => rightSums().length === puzzle.sums.length;
 
 function draw() {
   const right = rightSums();
@@ -191,7 +192,7 @@ function finishMove(sound, before = null) {
   const finished = before === null ? undefined : right.find((sum) => !before.includes(sum));
   if (finished) explain(finished);
   else if (explained && !right.includes(explained)) explain(null);
-  if (right.length < puzzle.sums.length) {
+  if (!isSolved()) {
     playMove(sound, Boolean(finished));
     store();
     return;
@@ -407,7 +408,7 @@ function newPuzzle(chosen) {
 }
 
 function chooseLevel() {
-  const playing = running;
+  const isUnfinished = puzzle !== null && !isSolved();
   running = false;
   const names = Object.keys(game.levels);
   const fastest = (name) => {
@@ -415,8 +416,13 @@ function chooseLevel() {
     return time === null ? '' : `最快 ${timeText(time)}`;
   };
   const buttons = names.map((name) => [game.levels[name].name, () => newPuzzle(name), fastest(name)]);
-  if (playing) buttons.push(['繼續這一局', resume]);
-  say({ title: '選擇難度', text: playing ? '選擇後會開始新的一局。' : game.howTo, buttons, main: names.indexOf(level) });
+  say({
+    title: '選擇難度',
+    text: isUnfinished ? '選擇後會開始新的一局。' : game.howTo,
+    buttons,
+    ways: [...(isUnfinished ? [['繼續這一局', resume]] : []), ['返回主頁', goHome]],
+    main: names.indexOf(level),
+  });
 }
 
 function pause() {
@@ -454,7 +460,7 @@ export function start(chosen) {
   game = chosen;
   if (restore()) {
     show();
-    say({ title: '繼續上一局？', text: `${game.levels[level].name}，${clockText()}`, buttons: [['繼續', resume], ['開始新局', chooseLevel]] });
+    say({ title: '繼續上一局？', text: `${game.levels[level].name}，${clockText()}`, buttons: [['繼續', resume], ['開始新局', chooseLevel], ['返回主頁', goHome]] });
   } else {
     puzzle = null;
     $('level').textContent = game.levels[level].name;

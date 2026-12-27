@@ -656,8 +656,7 @@ function chooseLevel(name, photo) {
     return `${piecesIn(key)} 塊${fastest === null ? '' : `，最快 ${timeText(fastest)}`}`;
   };
   const buttons = names.map((key) => [LEVELS[key].name, () => (playing && placedIn(puzzle) > 0 ? askToRestart(key) : newPuzzle(key, name, photo)), about(key)]);
-  buttons.push(playing ? ['繼續這一局', resume] : ['揀另一幅相', () => {}]);
-  say({ title: '選擇難度', text: playing ? '選擇後會開始新的一局。' : HOW_TO, buttons, main: names.indexOf(level) });
+  say({ title: '選擇難度', text: playing ? '選擇後會開始新的一局。' : HOW_TO, buttons, ways: [playing ? ['繼續這一局', resume] : ['揀另一幅相', () => {}]], main: names.indexOf(level) });
 }
 
 function pause() {

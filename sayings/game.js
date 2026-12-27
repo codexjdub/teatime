@@ -188,11 +188,11 @@ function chooseLevel() {
     return count === null ? '' : `最佳 ${count} 題`;
   };
   const buttons = names.map((name) => [LEVELS[name].name, () => newRound(name), highest(name)]);
-  if (round) buttons.push(['繼續這一局', draw]);
   say({
     title: '選擇難度',
     text: round ? '選擇後會開始新的一局。' : `揀出啱嘅答案，每局十題。\n${LEVELS.expert.name}級每題只可以揀一次。`,
     buttons,
+    ways: [...(round ? [['繼續這一局', draw]] : []), ['返回主頁', goHome]],
     main: names.indexOf(level),
   });
 }
@@ -211,7 +211,7 @@ onVoices(drawReader);
 
 if (restore()) {
   draw();
-  say({ title: '繼續上一局？', text: `${LEVELS[level].name}，第 ${at + 1} 題`, buttons: [['繼續', draw], ['開始新局', chooseLevel]] });
+  say({ title: '繼續上一局？', text: `${LEVELS[level].name}，第 ${at + 1} 題`, buttons: [['繼續', draw], ['開始新局', chooseLevel], ['返回主頁', goHome]] });
 } else {
   $('level').textContent = LEVELS[level].name;
   chooseLevel();

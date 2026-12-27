@@ -33,6 +33,7 @@ const valueAt = (i) => (puzzle.given[i] ? puzzle.solution[i] : values[i]);
 const isRight = (i) => valueAt(i) === puzzle.solution[i];
 // Squares that still need a number, or a better one
 const isToDo = (i) => !puzzle.given[i] && !isRight(i);
+const isSolved = () => puzzle.solution.every((_, i) => isRight(i));
 const isOwn = (i) => !puzzle.given[i] && !hinted.includes(i);
 // The levels that are hard to do from memory
 const hasNotes = () => LEVELS[level].skill > 1;
@@ -183,7 +184,7 @@ function remember() {
 // `sound` is the sound of the move, and `square` the one it filled, if any.
 function finishMove(sound, square = null) {
   draw();
-  if (!puzzle.solution.every((_, i) => isRight(i))) {
+  if (!isSolved()) {
     playMove(sound, square !== null && UNITS.some((unit) => unit.includes(square) && unit.every(isRight)));
     store();
     return;
@@ -357,13 +358,18 @@ function newPuzzle(chosen) {
 }
 
 function chooseLevel() {
-  const playing = running;
+  const isUnfinished = puzzle !== null && !isSolved();
   running = false;
   const names = Object.keys(LEVELS);
   const fastest = (name) => (best(`sudoku-${name}`) === null ? '' : `最快 ${timeText(best(`sudoku-${name}`))}`);
   const buttons = names.map((name) => [LEVELS[name].name, () => newPuzzle(name), fastest(name)]);
-  if (playing) buttons.push(['繼續這一局', resume]);
-  say({ title: '選擇難度', text: playing ? '選擇後會開始新的一局。' : HOW_TO, buttons, main: names.indexOf(level) });
+  say({
+    title: '選擇難度',
+    text: isUnfinished ? '選擇後會開始新的一局。' : HOW_TO,
+    buttons,
+    ways: [...(isUnfinished ? [['繼續這一局', resume]] : []), ['返回主頁', goHome]],
+    main: names.indexOf(level),
+  });
 }
 
 function pause() {
@@ -396,7 +402,7 @@ window.addEventListener('pagehide', () => { if (running) store(); });
 window.addEventListener('resize', layOut);
 
 if (restore()) {
-  say({ title: '繼續上一局？', text: `${LEVELS[level].name}，${timeText(seconds)}`, buttons: [['繼續', resume], ['開始新局', chooseLevel]] });
+  say({ title: '繼續上一局？', text: `${LEVELS[level].name}，${timeText(seconds)}`, buttons: [['繼續', resume], ['開始新局', chooseLevel], ['返回主頁', goHome]] });
 } else {
   puzzle = null;
   chooseLevel();

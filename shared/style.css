@@ -250,6 +250,26 @@ button {
 }
 
 /* A level on the left and the fastest time on the right. */
+.note-ways {
+  display: flex;
+  margin: 11px -6px 0;
+}
+
+.note-ways:empty {
+  display: none;
+}
+
+.note-ways button {
+  flex: 1;
+  min-width: 0;
+  min-height: 54px;
+  margin-right: 6px;
+  margin-left: 6px;
+  background: transparent;
+  font-size: 20px;
+  white-space: nowrap;
+}
+
 .note button.noted {
   display: flex;
   align-items: center;
@@ -280,6 +300,7 @@ button {
 
 @media (max-width: 359px) {
   .app h1 { font-size: 18px; }
+  .note-ways button { font-size: 18px; }
 }
 
 /* Phone held sideways */
