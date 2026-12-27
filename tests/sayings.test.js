@@ -67,14 +67,14 @@ test('sayings used lately rest, and all of them come up in the end', () => {
   for (const [level, { mix }] of Object.entries(LEVELS)) {
     let recent = [];
     const seen = new Set();
-    for (let i = 0; i < 80; i++) {
+    for (let i = 0; i < 300; i++) {
       const used = makeRound(level, recent, random).map(({ saying }) => saying);
       assert.ok(used.every((saying) => !recent.slice(-20).includes(saying)), level);
       used.forEach((saying) => seen.add(saying));
       recent = [...recent.filter((saying) => !used.includes(saying)), ...used];
     }
     const possible = all.filter(({ rarity }) => mix[rarity]).length;
-    assert.ok(seen.size > possible * 0.98, `${level}: ${seen.size} of ${possible}`);
+    assert.equal(seen.size, possible, level);
   }
 });
 
