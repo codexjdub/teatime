@@ -1,5 +1,6 @@
 // The rules of 廣東俗語: which ten sayings make a round, and the answers to choose from.
 
+import { LEVEL_NAMES } from '../shared/levels.js';
 import { shuffled } from '../shared/shuffle.js';
 import { ALIKE, COUPLETS, GAPS, RIDDLES } from './list.js';
 
@@ -10,10 +11,10 @@ const REST = 0.6; // the share of the sayings that rest after they were used
 // `mix` is how many sayings of each rarity a round has. With `once`, a wrong choice ends the
 // question; otherwise the player tries again.
 export const LEVELS = {
-  easy: { name: '簡單', mix: { 1: 10 } },
-  medium: { name: '普通', mix: { 1: 5, 2: 5 } },
-  hard: { name: '困難', mix: { 2: 7, 3: 3 } },
-  expert: { name: '專家', mix: { 2: 5, 3: 5 }, once: true },
+  easy: { name: LEVEL_NAMES.easy, mix: { 1: 10 } },
+  medium: { name: LEVEL_NAMES.medium, mix: { 1: 5, 2: 5 } },
+  hard: { name: LEVEL_NAMES.hard, mix: { 2: 7, 3: 3 } },
+  expert: { name: LEVEL_NAMES.expert, mix: { 2: 5, 3: 5 }, once: true },
 };
 
 // Every saying by its first words: { rarity, before, answer, after, wrong, kind, meaning, picture }.

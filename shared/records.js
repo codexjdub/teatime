@@ -1,4 +1,4 @@
-// The best score and the fastest times, kept on this device.
+// The best score, the fastest times and how many games were finished, kept on this device.
 
 import { load, save } from './storage.js';
 
@@ -17,4 +17,15 @@ export function keepBest(name, value, lowest = false) {
   const better = before === null || (lowest ? value < before : value > before);
   if (better) save('records', { ...load('records'), [name]: value });
   return { before, beaten: better && before !== null };
+}
+
+// How many games of 'numbers', 'sudoku', 'idioms' or 'sayings' were finished. Counting began
+// with v23, so there can be a best result without any.
+export function finished(game) {
+  const count = (load('finished') || {})[game];
+  return Number.isInteger(count) && count > 0 ? count : 0;
+}
+
+export function countFinished(game) {
+  save('finished', { ...load('finished'), [game]: finished(game) + 1 });
 }

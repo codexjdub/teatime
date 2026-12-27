@@ -201,6 +201,7 @@ function finishMove(sound, before = null) {
   const done = level;
   save(game.name, { level });
   finish({
+    game: game.name,
     record: game.record(done, puzzle),
     level: game.levels[done].name,
     seconds,

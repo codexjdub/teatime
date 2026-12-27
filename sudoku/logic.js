@@ -1,16 +1,17 @@
 // The rules of 數獨 and the puzzle maker. Squares are numbered 0 to 80, row by row, and the
 // digits a square can still take are kept as bits: 1 << digit.
 
+import { LEVEL_NAMES } from '../shared/levels.js';
 import { shuffled } from '../shared/shuffle.js';
 
 // `given` is how many numbers are printed. `skill` is the hardest reasoning a level can ask
 // for: 1 finds a digit's only place, 2 also rules digits out with pairs, 3 with threes and
 // crosses. `hard` is how many times at least a puzzle asks for more than 1.
 export const LEVELS = {
-  easy: { name: '簡單', given: 42, skill: 1, hard: 0 },
-  medium: { name: '普通', given: 34, skill: 1, hard: 0 },
-  hard: { name: '困難', given: 29, skill: 2, hard: 1 },
-  expert: { name: '專家', given: 27, skill: 3, hard: 3 },
+  easy: { name: LEVEL_NAMES.easy, given: 42, skill: 1, hard: 0 },
+  medium: { name: LEVEL_NAMES.medium, given: 34, skill: 1, hard: 0 },
+  hard: { name: LEVEL_NAMES.hard, given: 29, skill: 2, hard: 1 },
+  expert: { name: LEVEL_NAMES.expert, given: 27, skill: 3, hard: 3 },
 };
 
 const NINE = [0, 1, 2, 3, 4, 5, 6, 7, 8];

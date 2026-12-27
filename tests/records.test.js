@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { best, keepBest } from '../shared/records.js';
+import { best, countFinished, finished, keepBest } from '../shared/records.js';
 
 const kept = new Map();
 globalThis.localStorage = {
@@ -41,5 +41,23 @@ test('damaged records are ignored and replaced', () => {
     assert.equal(best('blocks'), null);
     keepBest('blocks', 20);
     assert.equal(best('blocks'), 20);
+  }
+});
+
+test('finished games are counted, each kind on its own', () => {
+  kept.clear();
+  assert.equal(finished('sudoku'), 0);
+  countFinished('sudoku');
+  countFinished('sudoku');
+  countFinished('idioms');
+  assert.deepEqual(['sudoku', 'idioms', 'numbers'].map(finished), [2, 1, 0]);
+});
+
+test('a damaged count starts again', () => {
+  for (const damaged of ['not json', 'null', '7', '{"sudoku":"9"}', '{"sudoku":-1}', '{"sudoku":1.5}']) {
+    kept.set('teatime.finished', damaged);
+    assert.equal(finished('sudoku'), 0);
+    countFinished('sudoku');
+    assert.equal(finished('sudoku'), 1);
   }
 });

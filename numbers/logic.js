@@ -6,13 +6,14 @@
 //   sums     [{ at, ops, signs }]      at: indexes into numbers, the last one is the answer
 // Numbers sit on even rows and columns, so two sums can only meet at a number.
 
+import { LEVEL_NAMES } from '../shared/levels.js';
 import { shuffled } from '../shared/shuffle.js';
 
 export const LEVELS = {
-  easy: { name: '簡單', ops: '+−', most: 20, sums: { large: 7, small: 6 }, given: 0.45, long: 0 },
-  medium: { name: '普通', ops: '+−×', most: 50, sums: { large: 9, small: 7 }, given: 0.36, long: 0 },
-  hard: { name: '困難', ops: '+−×÷', most: 100, sums: { large: 11, small: 8 }, given: 0.28, long: 0.1 },
-  expert: { name: '專家', ops: '+−×÷', most: 150, sums: { large: 13, small: 9 }, given: 0.18, long: 0.25 },
+  easy: { name: LEVEL_NAMES.easy, ops: '+−', most: 20, sums: { large: 7, small: 6 }, given: 0.45, long: 0 },
+  medium: { name: LEVEL_NAMES.medium, ops: '+−×', most: 50, sums: { large: 9, small: 7 }, given: 0.36, long: 0 },
+  hard: { name: LEVEL_NAMES.hard, ops: '+−×÷', most: 100, sums: { large: 11, small: 8 }, given: 0.28, long: 0.1 },
+  expert: { name: LEVEL_NAMES.expert, ops: '+−×÷', most: 150, sums: { large: 13, small: 9 }, given: 0.18, long: 0.25 },
 };
 
 // How many numbers fit across and down, and how many loose numbers fit under the grid.

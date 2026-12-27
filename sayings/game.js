@@ -145,6 +145,7 @@ function end() {
   round = null;
   store();
   conclude({
+    game: 'sayings',
     plain: { title: score === ROUND ? '全部啱晒！' : '十題完成！', text: `${LEVELS[done].name}，${count}` },
     festive: done === 'expert' && score >= SHOW_FROM ? { title: '專家級完成！', text: count } : null,
     results: {

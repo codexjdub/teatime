@@ -7,6 +7,7 @@
 //   extras   [character]               loose characters that belong nowhere
 //   edition  2                         see EDITION
 
+import { LEVEL_NAMES } from '../shared/levels.js';
 import { shuffled } from '../shared/shuffle.js';
 import { COMMON, IDIOMS } from './list.js';
 import OTHERS from './others.js';
@@ -20,10 +21,10 @@ import OTHERS from './others.js';
 //   sure     the share of idioms that may have only one possible answer at first sight
 //   rare     less common idioms join in
 export const LEVELS = {
-  easy: { name: '簡單', idioms: { large: 8, small: 6 }, blanks: [2, 2], empty: 0, extras: { large: 0, small: 0 }, tricky: false, sure: 1, rare: false },
-  medium: { name: '普通', idioms: { large: 10, small: 8 }, blanks: [2, 3], empty: 0, extras: { large: 4, small: 4 }, tricky: true, sure: 1, rare: false },
-  hard: { name: '困難', idioms: { large: 11, small: 8 }, blanks: [3, 3], empty: 0, extras: { large: 5, small: 4 }, tricky: true, sure: 0.5, rare: true },
-  expert: { name: '專家', idioms: { large: 12, small: 8 }, blanks: [3, 3], empty: 3, extras: { large: 6, small: 4 }, tricky: true, sure: 0.35, rare: true },
+  easy: { name: LEVEL_NAMES.easy, idioms: { large: 8, small: 6 }, blanks: [2, 2], empty: 0, extras: { large: 0, small: 0 }, tricky: false, sure: 1, rare: false },
+  medium: { name: LEVEL_NAMES.medium, idioms: { large: 10, small: 8 }, blanks: [2, 3], empty: 0, extras: { large: 4, small: 4 }, tricky: true, sure: 1, rare: false },
+  hard: { name: LEVEL_NAMES.hard, idioms: { large: 11, small: 8 }, blanks: [3, 3], empty: 0, extras: { large: 5, small: 4 }, tricky: true, sure: 0.5, rare: true },
+  expert: { name: LEVEL_NAMES.expert, idioms: { large: 12, small: 8 }, blanks: [3, 3], empty: 3, extras: { large: 6, small: 4 }, tricky: true, sure: 0.35, rare: true },
 };
 
 // How many squares fit across and down, and how many loose characters fit under the grid.

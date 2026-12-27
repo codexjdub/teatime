@@ -1,9 +1,9 @@
-// What happens at the end of a game: the result, the record, and the big show after the hardest
-// level.
+// What happens at the end of a game: it is counted, then comes the result with the record, and the
+// big show after the hardest level.
 
 import { celebrate, prepareSound } from './celebration.js';
 import { goHome, say } from './dialog.js';
-import { keepBest, timeText } from './records.js';
+import { countFinished, keepBest, timeText } from './records.js';
 import { isSoundOn, playSound } from './sounds.js';
 
 const middleOf = (element) => {
@@ -11,12 +11,14 @@ const middleOf = (element) => {
   return { x: left + width / 2, y: top + height / 2, size: width, text: element.textContent };
 };
 
-// The closing message, after the big show if there is one. Call this while handling the touch
-// that ends the game. `plain` is the message's { title, text }, and `festive` the one after the
-// show, or null for no show. `results` tells about the best result; see dialog.js. `honour` is
-// what the show calls the player, `points` the score out of 100, and `elements` are the squares
-// on the screen. `again` starts another game, and `choose` lets the player choose a level. The message waits `wait` seconds.
-export function conclude({ plain, festive, results, honour, points, elements, again, choose, wait = 0.7 }) {
+// The closing message, after the big show if there is one. Call this once, while handling the
+// touch that ends the game. `game` is the name to count it under. `plain` is the message's
+// { title, text }, and `festive` the one after the show, or null for no show. `results` tells
+// about the best result; see dialog.js. `honour` is what the show calls the player, `points` the
+// score out of 100, and `elements` are the squares on the screen. `again` starts another game,
+// and `choose` lets the player choose a level. The message waits `wait` seconds.
+export function conclude({ game, plain, festive, results, honour, points, elements, again, choose, wait = 0.7 }) {
+  countFinished(game);
   if (!festive || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     playSound('finish', Math.max(0, wait - 0.05)); // as the message opens
     setTimeout(say, wait * 1000, {

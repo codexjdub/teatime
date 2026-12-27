@@ -10,6 +10,8 @@ Small, unhurried browser games in Traditional Chinese, made for tablets and phon
 | 成語填字 | `idioms/` | A crossword of four-character idioms. Place the loose characters so that every idiom is right; each finished idiom shows its meaning. Four levels, and every puzzle has exactly one answer. The harder the level, the fewer characters are printed and the more loose ones only seem to fit. Idioms used lately rest for a while. The same show and sounds. |
 | 廣東俗語 | `sayings/` | Cantonese sayings, ten to a round. Choose the second half of a saying, or the characters missing from it; every answer is explained. A button reads the saying aloud in the device's own Cantonese voice. Four levels, from sayings nearly everybody knows to rare ones, and the hardest gives only one try. Sayings used lately rest for a while. A good round at the hardest level ends with the same show. The same sounds. |
 
+A gold button on the home page opens 我的成績, `scores/`: the best score and the fastest times, a cup for every level that was finished, and how many games were finished.
+
 ## Running it
 
 There is nothing to build. Serve the folder and open it:
@@ -26,7 +28,8 @@ npm test
 
 ## How it is laid out
 
-- `index.html`, `home.css`: the home page, with one button per game
+- `index.html`, `home.css`: the home page, with one button per game; each game's picture is its `art.svg`
+- `scores/`: the page of scores
 - `greeting.js`: the greeting and the sky for the time of day
 - `shared/`: the look, messages, saving and offline support used by every game
 - `blocks/logic.js`, `numbers/logic.js`, `sudoku/logic.js`, `idioms/logic.js`, `sayings/logic.js`: the rules, and the puzzle makers
@@ -36,7 +39,8 @@ npm test
 - `idioms/others.js`: about 5,600 other real idioms, which the game accepts but never asks for; made by `tools/others.mjs`
 - `sayings/list.js`: the Cantonese sayings, their meanings and pictures
 - `fonts/`, `shared/kai.css`: the brush font, cut down to the characters in both lists, and its licence
-- `shared/records.js`: the best score and the fastest times, kept on the device
+- `shared/records.js`: the best score, the fastest times and the number of finished games, kept on the device
+- `shared/levels.js`: the names of the levels
 - `shared/version.js`: the version shown on the home page and in messages; change it with every update
 - `blocks/effects.js`: the gold shine when rows clear, and the sparkles for four at once
 - `blocks/sounds.js`: the sound effects and music, made without any sound files
@@ -45,7 +49,7 @@ npm test
 - `shared/speech.js`: reads Cantonese aloud, for 廣東俗語
 - `sw.js`: keeps everything playable offline
 
-To add a game, give it a folder, add a button to `index.html`, and list its files in `sw.js`.
+To add a game, give it a folder with its picture, add a button to `index.html` and a card to `scores/scores.js`, and list its files in `sw.js`.
 
 ## Adding idioms
 

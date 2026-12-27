@@ -193,6 +193,7 @@ function finishMove(sound, square = null) {
   const done = level;
   save('sudoku', { level });
   finish({
+    game: 'sudoku',
     record: `sudoku-${done}`,
     level: LEVELS[done].name,
     seconds,
