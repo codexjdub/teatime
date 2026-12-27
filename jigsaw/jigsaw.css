@@ -217,6 +217,7 @@
 
 #board {
   display: block;
+  box-sizing: content-box; /* the frame goes around the picture, which must keep the size of its pieces */
   border: 4px solid #b79a6c;
   border-radius: 8px;
   background: #e6dac6;
