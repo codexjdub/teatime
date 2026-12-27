@@ -23,7 +23,7 @@ const blanksIn = (puzzle) => puzzle.numbers.filter(({ given }) => !given).length
 
 test('every idiom has four Chinese characters and a short meaning', () => {
   const list = Object.entries(IDIOMS);
-  assert.equal(list.length, 600);
+  assert.equal(list.length, 605);
   for (const [idiom, meaning] of list) {
     assert.match(idiom, /^[\u4e00-\u9fff]{4}$/, idiom);
     assert.match(meaning, /^[\u4e00-\u9fff，；]{2,14}$/, `${idiom} ${meaning}`);
@@ -123,6 +123,20 @@ test('idioms rest after they are used', () => {
 
 test('a puzzle can be made when every idiom was used lately', () => {
   assert.equal(makePuzzle('easy', 'small', Object.keys(IDIOMS), seeded(3)).sums.length, LEVELS.easy.idioms.small);
+});
+
+test('idioms that share no character with another come up too, apart from the rest', () => {
+  const random = seeded(11);
+  const isAlone = ({ sums }, sum) => sums.every((other) => other === sum || !other.at.some((square) => sum.at.includes(square)));
+  const alone = [];
+  for (let i = 0; i < 250; i++) {
+    const puzzle = makePuzzle('hard', i % 2 ? 'small' : 'large', [], random);
+    const apart = puzzle.sums.filter((sum) => isAlone(puzzle, sum));
+    assert.ok(apart.length <= 1);
+    alone.push(...apart.map(({ at }) => at.map((square) => puzzle.numbers[square].value).join('')));
+  }
+  assert.ok(alone.includes('魑魅魍魎') && alone.includes('亡羊補牢'), alone.join());
+  assert.ok(alone.length < 60);
 });
 
 test('puzzles differ', () => {

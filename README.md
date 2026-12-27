@@ -31,7 +31,7 @@ npm test
 - `blocks/game.js`, `sudoku/game.js`: drawing, touch and buttons
 - `shared/crossword.js`, `shared/crossword.css`: the same for 數學填字 and 成語填字, which play alike; their `game.js` files only say what differs
 - `idioms/list.js`: the idioms and their meanings
-- `idioms/others.js`: about 5,400 other real idioms, which the game accepts but never asks for; made by `tools/others.mjs`
+- `idioms/others.js`: about 5,500 other real idioms, which the game accepts but never asks for; made by `tools/others.mjs`
 - `fonts/`: the brush font, cut down to the characters in that list, and its licence
 - `shared/records.js`: the best score and the fastest times, kept on the device
 - `shared/version.js`: the version shown on the home page and in messages; change it with every update
@@ -45,7 +45,7 @@ To add a game, give it a folder, add a button to `index.html`, and list its file
 
 ## Adding idioms
 
-Give each one a line in `idioms/list.js`, among the everyday or the less common ones. Then renew two things.
+Give each one a line in `idioms/list.js`, among the everyday or the less common ones. One that shares no character with any other still comes up, standing apart from the crossword. Then renew two things.
 
 First the font, so that new characters get the brush look. The font is [LXGW WenKai](https://github.com/lxgw/LxgwWenKai) Medium, under the SIL Open Font License. (Its sister LXGW WenKai TC draws old forms such as 爲 and 眞, so it does not suit this game.) The tool `pyftsubset` comes with `pip install fonttools brotli`:
 

@@ -74,8 +74,9 @@ const squaresOf = ({ idiom, x, y, down }) => [...idiom].map((character, i) => ({
 const keyOf = (x, y) => (x + 50) * 100 + y + 50; // idioms spread at most 10 squares either way
 
 // Crosses idioms from `pool`, a Map of idioms and how welcome they are, from 0 to 1, at characters
-// they share. Gives { cells, placed, left, top, right, bottom }, or null when it gets stuck.
-function layOut(count, { across, down: most }, pool, random) {
+// they share. `loner`, if any, is an idiom that shares none, and stands apart. Gives
+// { cells, placed, left, top, right, bottom }, or null when it gets stuck.
+function layOut(count, { across, down: most }, pool, loner, random) {
   const cells = new Map(); // keyOf(x, y) → { x, y, character }
   const placed = [];
   let edges = { left: 0, top: 0, right: 0, bottom: 0 };
@@ -108,7 +109,7 @@ function layOut(count, { across, down: most }, pool, random) {
 
   const wanted = shuffled([...pool.keys()], random).slice(0, 5).reduce((best, idiom) => (pool.get(idiom) > pool.get(best) ? idiom : best));
   put({ idiom: wanted, x: 0, y: 0, down: random() < 0.5 });
-  while (placed.length < count) {
+  while (placed.length < (loner ? count - 1 : count)) {
     const used = new Set(placed.map(({ idiom }) => idiom));
     const choices = placed.flatMap((place) => squaresOf(place).flatMap(({ x, y, character }) => PLACES[character]
       .filter(([idiom]) => !used.has(idiom) && pool.has(idiom))
@@ -119,6 +120,17 @@ function layOut(count, { across, down: most }, pool, random) {
     const crossings = (place) => squaresOf(place).filter(({ x, y }) => cells.has(keyOf(x, y))).length;
     const ranked = choices.map((place) => ({ place, rank: crossings(place) + random() + pool.get(place.idiom) }));
     put(ranked.reduce((best, choice) => (choice.rank > best.rank ? choice : best)).place);
+  }
+  if (loner) {
+    const places = [];
+    for (let x = edges.right - across + 1; x < edges.left + across; x++) {
+      for (let y = edges.bottom - most + 1; y < edges.top + most; y++) {
+        places.push({ idiom: loner, x, y, down: false }, { idiom: loner, x, y, down: true });
+      }
+    }
+    const free = places.filter((place) => tryOut(place) && !squaresOf(place).some(({ x, y }) => cells.has(keyOf(x, y))));
+    if (!free.length) return null;
+    put(pick(free, random));
   }
   return { cells, placed, ...edges };
 }
@@ -200,7 +212,9 @@ export function countAnswers(puzzle, wanted = 2) {
 function chooseBlanks({ numbers, sums }, { blanks: [fewest, most], empty }, random) {
   numbers.forEach((number) => { number.given = true; });
   const blanksIn = ({ at }) => at.filter((square) => !numbers[square].given).length;
-  const order = shuffled(sums, random);
+  const isAlone = (sum) => sums.every((other) => other === sum || !other.at.some((square) => sum.at.includes(square)));
+  const mixed = shuffled(sums, random);
+  const order = [...mixed.filter((sum) => !isAlone(sum)), ...mixed.filter(isAlone)]; // one that stands apart is never empty
   const mostIn = (sum) => (order.indexOf(sum) < empty ? 4 : most);
   order.forEach((sum, i) => {
     const wanted = i < empty ? 4 : fewest + Math.floor(random() * (most - fewest + 1));
@@ -252,17 +266,28 @@ function choosePool(names, recent, rest) {
   return pool;
 }
 
+// The idioms that share no character with any other in the list
+function lonersIn(names) {
+  const count = {};
+  names.forEach((idiom) => new Set(idiom).forEach((character) => { count[character] = (count[character] || 0) + 1; }));
+  return names.filter((idiom) => [...idiom].every((character) => count[character] === 1));
+}
+
 export function makePuzzle(level, size, recent = [], random = Math.random) {
   const { idioms, extras, tricky, sure, rare } = LEVELS[level];
   const names = rare ? ALL : Object.keys(COMMON);
   let rest = REST;
   let pool = choosePool(names, recent, rest);
+  const loners = lonersIn(names);
+  // Often enough for them to come up as much as the others do.
+  let loner = random() < (loners.length * idioms[size]) / names.length ? pick(loners.filter((idiom) => pool.has(idiom)), random) : undefined;
   for (let tries = 1; ; tries++) {
     if (tries % 50 === 0) { // too few left to choose from
       rest *= 0.8;
+      loner = undefined;
       pool = choosePool(names, recent, rest);
     }
-    const crossword = layOut(idioms[size], SIZES[size], pool, random);
+    const crossword = layOut(idioms[size], SIZES[size], pool, loner, random);
     if (!crossword) continue;
     const { cells, placed, left, top, right, bottom } = crossword;
     const keys = [...cells.keys()];
