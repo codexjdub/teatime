@@ -72,6 +72,12 @@ export function sidesOf(puzzle, piece) {
   };
 }
 
+// How many pieces are in their place.
+export function placedIn(puzzle) {
+  const { across, down } = gridOf(puzzle);
+  return across * down - puzzle.loose.length;
+}
+
 // Takes a piece off the tray. The last piece fills the gap, so that the others stay put.
 export function take(loose, piece) {
   const rest = loose.slice(0, -1);

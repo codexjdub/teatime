@@ -161,6 +161,22 @@
   color: #fff;
 }
 
+/* How many pieces of an unfinished puzzle are in their place. */
+.picture i {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  padding: 0 10px;
+  border: 2px solid #fff;
+  border-radius: 16px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 17px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 27px;
+}
+
 .add {
   border: 3px dashed #7f9fdb;
   box-shadow: none;

@@ -4,9 +4,10 @@ import { best, timeText } from '../shared/records.js';
 import { shuffled } from '../shared/shuffle.js';
 import { playMove, playSound } from '../shared/sounds.js';
 import { load, save } from '../shared/storage.js';
-import { EDITION, KNOB, LEVELS, finishesLine, gridOf, isValidPuzzle, makePuzzle, piecesIn, sidesOf, take, trace } from './logic.js';
+import { EDITION, KNOB, LEVELS, finishesLine, gridOf, makePuzzle, piecesIn, placedIn, sidesOf, take, trace } from './logic.js';
 import { addPhoto, isTall, keepPictures, loadFine, loadPicture, ownPhotos, removePhoto } from './photos.js';
 import { NATURE, PAINTINGS, VIEWS } from './pictures.js';
+import { adopt, begunWith, forget, keep, unfinished } from './unfinished.js';
 import { view } from './viewer.js';
 
 const HOW_TO = '將拼圖塊拖到板上，\n放啱位就會自己黐實。';
@@ -50,23 +51,37 @@ function refill(element, ...children) {
 /* Saving */
 
 function store() {
-  save('jigsaw', puzzle ? { level, picture, puzzle, seconds } : { level });
+  save('jigsaw', { level });
+  if (puzzle) keep({ picture, puzzle, seconds });
 }
 
-// Gets the unfinished puzzle back with its picture, which may have been removed.
+// Gets an unfinished puzzle back with its picture.
+function takeUp(one, photo) {
+  ({ picture, puzzle, seconds } = one);
+  ({ level } = puzzle);
+  image = photo;
+  fine = null;
+  page = 0;
+  peeking = false;
+  picked = null;
+  tiles.length = 0;
+}
+
+// The latest one, unless its picture cannot be had. Says whether there is one.
 async function restore() {
+  adopt();
   const saved = load('jigsaw');
-  if (!saved) return false;
-  if (LEVELS[saved.level]) level = saved.level;
-  if (!isValidPuzzle(saved.puzzle) || saved.puzzle.level !== level || !Number.isInteger(saved.seconds)) return false;
+  if (saved && LEVELS[saved.level]) level = saved.level;
+  const [last] = unfinished();
+  if (!last) return false;
   try {
-    image = await loadPicture(saved.picture);
+    const photo = await loadPicture(last.picture);
+    if (isTall(photo) !== last.puzzle.isTall) return false;
+    takeUp(last, photo);
+    return true;
   } catch (error) {
     return false;
   }
-  if (isTall(image) !== saved.puzzle.isTall) return false;
-  ({ picture, puzzle, seconds } = saved);
-  return true;
 }
 
 /* The album */
@@ -74,6 +89,7 @@ async function restore() {
 const BIN = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const PLUS = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>';
 
+const COMES_WITH = { ...VIEWS, ...NATURE, ...PAINTINGS };
 let own = []; // the player's photos: [number, small picture]
 let removing = false;
 
@@ -82,6 +98,7 @@ function pictureButton(name, address, label, isMarked) {
   button.type = 'button';
   button.className = 'picture';
   button.dataset.picture = name;
+  button.dataset.label = label;
   button.setAttribute('aria-label', label);
   button.innerHTML = `<img alt="">${isMarked ? `<b>${BIN}</b>` : ''}`;
   button.firstChild.src = address;
@@ -89,12 +106,29 @@ function pictureButton(name, address, label, isMarked) {
   return button;
 }
 
-// A picture that comes with the game, with its name and its painter under it.
-function hang(name, words) {
+// How far the unfinished puzzle with this picture is, if there is `one`.
+function showProgress(button, one) {
+  const old = button.querySelector('i');
+  if (old) old.remove();
+  button.setAttribute('aria-label', button.dataset.label);
+  if (!one) return;
+  const placed = placedIn(one.puzzle);
+  const all = placed + one.puzzle.loose.length;
+  button.appendChild(document.createElement('i')).textContent = `${placed}/${all}`;
+  button.setAttribute('aria-label', `${button.dataset.label}，已經砌好 ${placed} 塊，共 ${all} 塊`);
+}
+
+// The address of the small picture, or undefined if the picture is gone
+const smallOf = (name) => (name in COMES_WITH ? `pictures/${name}-small.jpg` : (own.find(([number]) => number === name) || [])[1]);
+
+const nameOf = (name) => (name in COMES_WITH ? COMES_WITH[name][0] : `自己嘅相片 ${own.findIndex(([number]) => number === name) + 1}`);
+
+// A picture with words under it: its name and its painter, or the level.
+function hang(name, words, label = words.join('，')) {
   const figure = document.createElement('figure');
   const caption = document.createElement('figcaption');
   caption.innerHTML = words.map((word) => `<span>${word}</span>`).join('');
-  figure.append(pictureButton(name, `pictures/${name}-small.jpg`, words.join('，'), false), caption);
+  figure.append(pictureButton(name, smallOf(name), label, false), caption);
   return figure;
 }
 
@@ -108,14 +142,23 @@ function addButton() {
 
 function drawAlbum() {
   if (!own.length) removing = false;
-  const mine = own.map(([number, small], i) => pictureButton(number, small, `自己嘅相片 ${i + 1}`, removing));
+  const mine = own.map(([number, small]) => pictureButton(number, small, nameOf(number), removing));
   refill($('pictures'), ...mine, ...(removing ? [] : [addButton()]));
+  const begun = removing ? [] : unfinished().filter((one) => placedIn(one.puzzle) > 0 && smallOf(one.picture));
+  refill($('begun'), ...begun.map((one) => {
+    const { name } = LEVELS[one.puzzle.level];
+    return hang(one.picture, [name], `${nameOf(one.picture)}，${name}`);
+  }));
+  $('unfinished').hidden = !begun.length;
   $('gallery').hidden = removing;
   $('jumps').hidden = removing;
   $('ask').textContent = removing ? '刪除邊幅相？' : '揀一幅相';
   $('back').hidden = !puzzle || removing;
   $('remove').hidden = !own.length;
   $('remove').textContent = removing ? '唔刪除喇' : '刪除相片';
+  $('album').querySelectorAll('[data-picture]').forEach((button) => {
+    showProgress(button, begun.find((one) => String(one.picture) === button.dataset.picture));
+  });
 }
 
 const showPlay = (isPlaying) => {
@@ -150,27 +193,37 @@ async function addAll(files) {
   if (failed) say({ title: '有相片加唔到', text: `${failed} 幅相片加唔到，請試吓另一幅。`, buttons: [['知道喇', () => {}]] });
 }
 
-function askToRemove(number, address) {
+function smallCopy(address) {
   const small = new Image();
   small.className = 'whole';
   small.alt = '';
   small.src = address;
+  return small;
+}
+
+function askToRemove(number, address) {
   const remove = async () => {
     await removePhoto(number).catch(() => {});
-    if (picture === number) {
-      puzzle = null;
-      store();
-    }
+    forget(number);
+    if (picture === number) puzzle = null;
     own = await ownPhotos();
     drawAlbum();
   };
-  say({ title: '刪除呢幅相？', text: '遊戲入面會冇咗，\n原本嘅相片唔受影響。', picture: small, buttons: [['保留', () => {}], ['刪除', remove]] });
+  const one = begunWith(number);
+  const loss = one ? `砌好嘅 ${placedIn(one.puzzle)} 塊都會冇埋，\n` : '';
+  say({ title: '刪除呢幅相？', text: `遊戲入面會冇咗，\n${loss}原本嘅相片唔受影響。`, picture: smallCopy(address), buttons: [['保留', () => {}], ['刪除', remove]] });
 }
 
 async function choose(name) {
   const waiting = setTimeout(() => $('album').classList.add('busy'), 300); // when it has to come from afar
   try {
-    chooseLevel(name, await loadPicture(name));
+    const photo = await loadPicture(name);
+    const one = begunWith(name);
+    if (one && one.puzzle.isTall === isTall(photo)) {
+      takeUp(one, photo);
+      store(); // it is the latest now
+      resume();
+    } else chooseLevel(name, photo);
   } catch (error) {
     say({ title: '開唔到呢幅相', text: typeof name === 'number' ? '請揀另一幅。' : '請駁返上網再試。', buttons: [['知道喇', () => {}]] });
   }
@@ -396,7 +449,7 @@ function admire(last, goOn) {
   view({
     image,
     from: { left: left + board.clientLeft, top: top + board.clientTop, width: board.clientWidth },
-    words: { ...VIEWS, ...NATURE, ...PAINTINGS }[picture] || [],
+    words: COMES_WITH[picture] || [],
     fine: prepareFine(),
     done: () => {
       if (level === 'expert') layTiles(last); // only now: the screen may have been turned
@@ -412,7 +465,7 @@ const recordOf = (key, edition = EDITION) => `jigsaw${edition === EDITION ? EDIT
 function complete(last) {
   running = false;
   const done = level;
-  save('jigsaw', { level }); // the puzzle itself stays until the picture has been admired
+  forget(picture); // the puzzle itself stays until the picture has been admired
   finish({
     game: 'jigsaw',
     record: recordOf(done, puzzle.edition || 1),
@@ -580,18 +633,18 @@ function resume() {
 }
 
 function newPuzzle(chosen, name, photo) {
-  level = chosen;
-  picture = name;
-  image = photo;
-  fine = null;
-  puzzle = makePuzzle(level, isTall(image));
-  seconds = 0;
-  page = 0;
-  peeking = false;
-  picked = null;
-  tiles.length = 0;
+  takeUp({ picture: name, puzzle: makePuzzle(chosen, isTall(photo)), seconds: 0 }, photo);
   store();
   resume();
+}
+
+// The level can be changed on the way, but not without a warning when there is something to lose.
+function askToRestart(chosen) {
+  say({
+    title: '由頭砌過？',
+    text: `而家砌好嘅 ${placedIn(puzzle)} 塊會冇咗。`,
+    buttons: [['繼續砌', resume], ['由頭砌過', () => newPuzzle(chosen, picture, image)]],
+  });
 }
 
 function chooseLevel(name, photo) {
@@ -602,7 +655,7 @@ function chooseLevel(name, photo) {
     const fastest = best(recordOf(key));
     return `${piecesIn(key)} 塊${fastest === null ? '' : `，最快 ${timeText(fastest)}`}`;
   };
-  const buttons = names.map((key) => [LEVELS[key].name, () => newPuzzle(key, name, photo), about(key)]);
+  const buttons = names.map((key) => [LEVELS[key].name, () => (playing && placedIn(puzzle) > 0 ? askToRestart(key) : newPuzzle(key, name, photo)), about(key)]);
   buttons.push(playing ? ['繼續這一局', resume] : ['揀另一幅相', () => {}]);
   say({ title: '選擇難度', text: playing ? '選擇後會開始新的一局。' : HOW_TO, buttons, main: names.indexOf(level) });
 }
@@ -611,7 +664,7 @@ function pause() {
   if (!running) return;
   running = false;
   store();
-  say({ title: '暫停', text: timeText(seconds), buttons: [['繼續', resume], ['開始新局', showAlbum], ['返回主頁', goHome]] });
+  say({ title: '暫停', text: timeText(seconds), buttons: [['繼續', resume], ['揀另一幅相', showAlbum], ['返回主頁', goHome]] });
 }
 
 setInterval(() => {
@@ -648,9 +701,9 @@ window.addEventListener('load', () => { // once the album is drawn, so as not to
   keepPictures().catch(() => {}); // no connection: at the next visit
 });
 
-restore().then((isUnfinished) => {
-  showAlbum();
+restore().then(async (isUnfinished) => {
+  await showAlbum();
   if (isUnfinished) {
-    say({ title: '繼續上一局？', text: `${LEVELS[level].name}，${timeText(seconds)}`, buttons: [['繼續', resume], ['開始新局', () => {}]] });
+    say({ title: '繼續上一局？', text: `${LEVELS[level].name}，${timeText(seconds)}`, picture: smallCopy(smallOf(picture)), buttons: [['繼續', resume], ['揀另一幅相', () => {}]] });
   }
 });
