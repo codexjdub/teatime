@@ -31,7 +31,7 @@ npm test
 - `blocks/game.js`, `sudoku/game.js`: drawing, touch and buttons
 - `shared/crossword.js`, `shared/crossword.css`: the same for 數學填字 and 成語填字, which play alike; their `game.js` files only say what differs
 - `idioms/list.js`: the idioms and their meanings
-- `idioms/others.js`: about 5,500 other real idioms, which the game accepts but never asks for; made by `tools/others.mjs`
+- `idioms/others.js`: about 5,600 other real idioms, which the game accepts but never asks for; made by `tools/others.mjs`
 - `fonts/`: the brush font, cut down to the characters in that list, and its licence
 - `shared/records.js`: the best score and the fastest times, kept on the device
 - `shared/version.js`: the version shown on the home page and in messages; change it with every update

@@ -23,7 +23,7 @@ const blanksIn = (puzzle) => puzzle.numbers.filter(({ given }) => !given).length
 
 test('every idiom has four Chinese characters and a short meaning', () => {
   const list = Object.entries(IDIOMS);
-  assert.equal(list.length, 605);
+  assert.equal(list.length, 611);
   for (const [idiom, meaning] of list) {
     assert.match(idiom, /^[\u4e00-\u9fff]{4}$/, idiom);
     assert.match(meaning, /^[\u4e00-\u9fff，；]{2,14}$/, `${idiom} ${meaning}`);
