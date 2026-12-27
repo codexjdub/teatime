@@ -1,5 +1,6 @@
-// The pictures that come with the game, all free of copyright: see CREDITS.md. Each is two files in
-// the folder pictures: `name.jpg`, 1600 pixels long, and `name-small.jpg` for the album.
+// The pictures that come with the game, all free of copyright: see CREDITS.md. Each is three files
+// in the folder pictures: `name.jpg`, 1600 pixels long, `name-small.jpg` for the album, and
+// `name-fine.jpg`, up to 3200 pixels, to look at closely at the end.
 // sw.js keeps them for good: a picture that is changed needs a new name.
 export const VIEWS = {
   guilin: ['灕江山水'],

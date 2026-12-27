@@ -398,7 +398,125 @@
   .controls #peek { margin-right: 20px; margin-left: 20px; }
 }
 
+/* The finished picture */
+.viewer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: #14172f;
+  outline: none;
+  animation: darken 0.5s;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+@keyframes darken {
+  from { background-color: transparent; }
+}
+
+.viewer.leaving {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.sight {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  cursor: zoom-in;
+  touch-action: none;
+}
+
+.near .sight { cursor: move; }
+
+.sight img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  pointer-events: none;
+}
+
+.sight.gliding img { transition: width 0.6s, height 0.6s, transform 0.6s; }
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 14px 14px;
+  animation: come 0.4s 0.5s backwards;
+}
+
+@keyframes come {
+  from { opacity: 0; visibility: hidden; }
+}
+
+.bar > * { margin-top: 10px; }
+
+.words {
+  margin-right: 16px;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.words span { display: block; }
+
+.words span + span {
+  color: #cdd0ea;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.bar button {
+  height: 54px;
+  padding: 0 18px;
+  border: 2px solid #7b80b0;
+  border-radius: 16px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.bar .next {
+  margin-left: 12px;
+  border-color: #fff;
+  background: #fff;
+  color: var(--ink);
+}
+
+@media (min-width: 700px) and (min-height: 600px) {
+  .bar { padding: 6px 24px 20px; }
+  .words { font-size: 28px; }
+  .words span + span { font-size: 21px; }
+  .bar button { height: 60px; padding: 0 28px; font-size: 24px; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .viewer { flex-direction: row; }
+  .bar { flex-direction: column; flex-wrap: nowrap; justify-content: flex-end; width: 150px; padding: 12px; }
+  .words { margin: 0 0 auto; font-size: 20px; text-align: center; }
+  .bar button { display: block; width: 126px; }
+  .bar .next { margin: 12px 0 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .viewer, .bar { animation: none; }
+  .viewer.leaving { transition: none; }
+  .sight.gliding img { transition: none; }
   .piece.gliding { transition: none; }
   .piece.home { animation: none; }
 }

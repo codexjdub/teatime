@@ -5,6 +5,7 @@ import { NATURE, PAINTINGS, VIEWS } from './pictures.js';
 
 const PICTURES = [VIEWS, NATURE, PAINTINGS].flatMap((group) => Object.keys(group));
 const fileOf = (name) => `pictures/${name}.jpg`;
+const fineFileOf = (name) => `pictures/${name}-fine.jpg`;
 const LONGEST = 1600; // pixels along the longer side, enough for a whole iPad
 const SMALL = 480;
 
@@ -117,6 +118,17 @@ export async function loadPicture(name) {
   const photo = await use('readonly', (photos) => photos.get(name));
   if (!photo) throw new Error('This photo is gone');
   return loadImage(photo);
+}
+
+// Loads the same picture in more detail, to look at closely, or gives null for a photo, which has
+// no more than what is kept.
+export async function loadFine(name) {
+  if (!PICTURES.includes(name)) return null;
+  const image = await loadImage(fineFileOf(name));
+  // Unpacked already, so that it does not hold up the picture that glides. Browsers may refuse to do
+  // so for a large picture, and can show it all the same.
+  if (image.decode) await image.decode().catch(() => {});
+  return image;
 }
 
 // Fetches the pictures that have never been opened, one after another, so that sw.js keeps them

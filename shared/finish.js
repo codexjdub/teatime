@@ -43,11 +43,22 @@ function tell(rank, message) {
 // tells about the best result; see dialog.js. `rank` is a new rank, or ''. `show` is what the show
 // says; see celebration.js. `elements` are the squares on the screen, or canvases. `again` starts
 // another game, and `next` is what that button says. `choose` lets the player choose a level, if
-// the message should offer it. It waits `wait` seconds.
-export function conclude({ game, plain, festive, results, rank, show, elements, again, next = '再玩一局', choose, wait = 0.7 }) {
+// the message should offer it. It waits `wait` seconds. `admire`, if there is one, then shows
+// something to enjoy first, to the closing tune, and calls what it is given, while handling a
+// touch, to go on with the rest.
+export function conclude({ game, admire, wait = 0.7, ...rest }) {
   countFinished(game);
+  if (!admire) {
+    present({ ...rest, wait });
+    return;
+  }
+  playSound('finish', wait);
+  setTimeout(admire, wait * 1000, () => present({ ...rest, wait: 0.4, hasTune: false }));
+}
+
+function present({ plain, festive, results, rank, show, elements, again, next = '再玩一局', choose, wait, hasTune = true }) {
   if (!festive || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    playSound('finish', Math.max(0, wait - 0.05)); // as the message opens
+    if (hasTune) playSound('finish', Math.max(0, wait - 0.05)); // as the message opens
     setTimeout(tell, wait * 1000, rank, {
       ...plain,
       ...results,

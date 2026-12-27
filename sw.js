@@ -87,6 +87,7 @@ const FILES = [
   'jigsaw/logic.js',
   'jigsaw/photos.js',
   'jigsaw/pictures.js',
+  'jigsaw/viewer.js',
   'jigsaw/pictures/almond-small.jpg',
   'jigsaw/pictures/alpenglow-small.jpg',
   'jigsaw/pictures/apricot-small.jpg',
@@ -187,7 +188,8 @@ async function respond(event) {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method === 'GET' && request.url.startsWith(self.registration.scope)) {
+  // The finest pictures are left to the browser: together they would take too much room.
+  if (request.method === 'GET' && request.url.startsWith(self.registration.scope) && !request.url.endsWith('-fine.jpg')) {
     event.respondWith(respond(event));
   }
 });

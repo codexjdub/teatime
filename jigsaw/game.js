@@ -5,8 +5,9 @@ import { shuffled } from '../shared/shuffle.js';
 import { playMove, playSound } from '../shared/sounds.js';
 import { load, save } from '../shared/storage.js';
 import { KNOB, LEVELS, finishesLine, gridOf, isValidPuzzle, makePuzzle, piecesIn, sidesOf, take, trace } from './logic.js';
-import { addPhoto, isTall, keepPictures, loadPicture, ownPhotos, removePhoto } from './photos.js';
+import { addPhoto, isTall, keepPictures, loadFine, loadPicture, ownPhotos, removePhoto } from './photos.js';
 import { NATURE, PAINTINGS, VIEWS } from './pictures.js';
+import { view } from './viewer.js';
 
 const HOW_TO = '將拼圖塊拖到板上，\n放啱位就會自己黐實。';
 const DRAG_START = 8; // pixels a finger moves before a tap becomes a drag
@@ -26,13 +27,14 @@ let level = 'easy';
 let puzzle = null;
 let picture = null; // the name or number of its picture, see photos.js
 let image = null; // and the picture itself
+let fine = null; // a promise of it in more detail, for the end
 let seconds = 0;
 let running = false;
 
 let whole = null; // the picture at the size of the board
 let size = null; // of a piece on the board, and how the tray is divided
 let elements = []; // a canvas for each piece
-let tiles = []; // the solved picture in squares, for the show
+const tiles = []; // the solved picture in squares, for the show
 let settling = []; // pieces on their way to their place
 let page = 0; // the part of the tray that can be seen
 let peeking = false; // whether the whole picture is shown
@@ -350,7 +352,7 @@ function homeOf(piece) {
 // one, beginning with the last of them, and makes its dragon of them.
 function layTiles(last) {
   const others = shuffled(elements.map((_, piece) => piece).filter((piece) => piece !== last));
-  tiles = [...others, last].map((piece) => {
+  tiles.push(...[...others, last].map((piece) => {
     const [tile, pen] = makeCanvas(size.width, size.height, 'tile');
     const [left, top] = placeOf(piece);
     const [x, y] = homeOf(piece);
@@ -358,7 +360,7 @@ function layTiles(last) {
     tile.style.left = `${x - size.width / 2}px`;
     tile.style.top = `${y - size.height / 2}px`;
     return tile;
-  });
+  }));
   $('pieces').prepend(...tiles);
 }
 
@@ -375,27 +377,51 @@ function keepsake() {
   return canvas;
 }
 
+// Fetches the picture in more detail while it is being put together, so that it is there at the end.
+function prepareFine() {
+  if (!fine) {
+    const wanted = loadFine(picture);
+    fine = wanted;
+    wanted.catch(() => { if (fine === wanted) fine = null; }); // no connection: it is tried again
+  }
+  return fine;
+}
+
+// Shows the finished picture over the whole screen until the player goes on.
+function admire(last, goOn) {
+  const { left, top } = board.getBoundingClientRect();
+  view({
+    image,
+    from: { left: left + board.clientLeft, top: top + board.clientTop, width: board.clientWidth },
+    words: { ...VIEWS, ...NATURE, ...PAINTINGS }[picture] || [],
+    fine: prepareFine(),
+    done: () => {
+      if (level === 'expert') layTiles(last); // only now: the screen may have been turned
+      puzzle = null;
+      goOn();
+    },
+  });
+}
+
 function complete(last) {
   running = false;
   const done = level;
-  const isExpert = done === 'expert';
-  if (isExpert) layTiles(last);
+  save('jigsaw', { level }); // the puzzle itself stays until the picture has been admired
   finish({
     game: 'jigsaw',
     record: `jigsaw-${done}`,
     level: LEVELS[done].name,
     seconds,
-    isExpert,
+    isExpert: done === 'expert',
     title: '砌好喇！',
     picture: keepsake(),
     show: { title: '大功告成！', honour: '拼圖大師', wish: '恭喜恭喜' },
     elements: tiles,
     again: showAlbum,
     next: '砌另一幅',
-    wait: 1.4, // time to look at the whole picture
+    admire: (goOn) => admire(last, goOn),
+    wait: 0.9, // time to see the last piece fall into place
   });
-  puzzle = null;
-  store();
 }
 
 function settle(piece) {
@@ -540,18 +566,20 @@ function resume() {
   showPlay(true);
   layOut();
   running = true;
+  prepareFine();
 }
 
 function newPuzzle(chosen, name, photo) {
   level = chosen;
   picture = name;
   image = photo;
+  fine = null;
   puzzle = makePuzzle(level, isTall(image));
   seconds = 0;
   page = 0;
   peeking = false;
   picked = null;
-  tiles = [];
+  tiles.length = 0;
   store();
   resume();
 }

@@ -112,11 +112,14 @@ function sizeOf(file) {
   return [bytes.readUInt16BE(at + 7), bytes.readUInt16BE(at + 5)];
 }
 
-test('every picture has a large and a small file, a name and its credit', () => {
+// These have no fine file yet; the game then stays with the large one.
+const NOT_YET_FINE = ['almond', 'blossom', 'bridge', 'fuji', 'guilin', 'harbour', 'market', 'palms', 'poppies', 'rafts', 'rivers', 'starry-night', 'tulips', 'wave'];
+
+test('every picture has its three files, a name and its credit', () => {
   const pictures = { ...VIEWS, ...NATURE, ...PAINTINGS };
   const names = Object.keys(pictures);
   assert.equal(names.length, [VIEWS, NATURE, PAINTINGS].reduce((sum, group) => sum + Object.keys(group).length, 0));
-  assert.deepEqual(readdirSync(new URL('../jigsaw/pictures/', import.meta.url)).sort(), names.flatMap((name) => [`${name}-small.jpg`, `${name}.jpg`]).sort());
+  assert.deepEqual(readdirSync(new URL('../jigsaw/pictures/', import.meta.url)).sort(), names.flatMap((name) => [`${name}.jpg`, `${name}-small.jpg`, ...(NOT_YET_FINE.includes(name) ? [] : [`${name}-fine.jpg`])]).sort());
   assert.equal(new Set(Object.values(pictures).map(([title]) => title)).size, names.length);
   for (const words of Object.values(PAINTINGS)) assert.equal(words.length, 2, `${words}`);
   const credits = readFileSync(new URL('../CREDITS.md', import.meta.url), 'utf8');
@@ -125,5 +128,9 @@ test('every picture has a large and a small file, a name and its credit', () => 
     const [width, height] = sizeOf(`${name}.jpg`);
     assert.deepEqual([width, height].sort((a, b) => b - a), [1600, 1200], name);
     assert.deepEqual(sizeOf(`${name}-small.jpg`), [width / 4, height / 4], name);
+    if (NOT_YET_FINE.includes(name)) continue;
+    const [fineWidth, fineHeight] = sizeOf(`${name}-fine.jpg`);
+    assert.equal(fineWidth / fineHeight, width / height, name);
+    assert.ok(fineWidth > width && fineWidth <= width * 2, `${name} is ${fineWidth} wide`);
   }
 });
