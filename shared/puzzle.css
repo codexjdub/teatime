@@ -239,10 +239,66 @@
   margin-top: 2px;
 }
 
+/* The red notice of a new rank */
+.news .note {
+  max-width: 330px;
+  padding: 30px 30px 26px;
+  border: 4px solid #ffd84d;
+  border-radius: 14px;
+  background: linear-gradient(#cf372d, #b3231d);
+  box-shadow: inset 0 0 0 5px #b3231d, inset 0 0 0 7px #ffd84d;
+  color: #ffe9a3;
+  animation: rise 0.6s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.news .note h2 {
+  margin-right: -0.16em; /* evens out the space after the last letter */
+  font-size: 58px;
+  letter-spacing: 0.16em;
+}
+
+.news .note p {
+  margin-top: 4px;
+  color: inherit;
+  font-size: 24px;
+}
+
+.new-rank {
+  display: block;
+  margin: 12px 0 6px;
+  padding: 8px 0 12px;
+  border-radius: 12px;
+  background: #ffe9a3;
+  color: #a81f18;
+  font-size: 76px;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  text-indent: 0.1em;
+}
+
+.news .note button.main {
+  border-color: #ffd84d;
+  background: #ffd84d;
+  color: #8c1a15;
+}
+
+.news .note .version {
+  color: #ffc9a0;
+}
+
+/* Lower screens */
+@media (max-height: 520px) {
+  .news .note { padding: 14px 26px 16px; }
+  .news .note h2 { font-size: 40px; }
+  .news .note p { margin-top: 0; font-size: 20px; }
+  .new-rank { margin: 6px 0 0; padding: 4px 0 7px; font-size: 54px; }
+}
+
 @keyframes rise {
   from { transform: translateY(120%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .square.hinted { animation: none; }
+  .square.hinted,
+  .news .note { animation: none; }
 }

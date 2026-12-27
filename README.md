@@ -10,7 +10,7 @@ Small, unhurried browser games in Traditional Chinese, made for tablets and phon
 | 成語填字 | `idioms/` | A crossword of four-character idioms. Place the loose characters so that every idiom is right; each finished idiom shows its meaning. Four levels, and every puzzle has exactly one answer. The harder the level, the fewer characters are printed and the more loose ones only seem to fit. Idioms used lately rest for a while. The same show and sounds. |
 | 廣東俗語 | `sayings/` | Cantonese sayings, ten to a round. Choose the second half of a saying, or the characters missing from it; every answer is explained. A button reads the saying aloud in the device's own Cantonese voice. Four levels, from sayings nearly everybody knows to rare ones, and the hardest gives only one try. Sayings used lately rest for a while. A good round at the hardest level ends with the same show. The same sounds. |
 
-A gold button on the home page opens 我的成績, `scores/`: the best score and the fastest times, a cup for every level that was finished, and how many games were finished. The home page greets the player by the highest level finished in any puzzle game.
+A gold button on the home page opens 我的成績, `scores/`: the best score and the fastest times, a cup for every level that was finished, and how many games were finished. The home page greets the player by the highest level finished in any puzzle game, and a red notice announces every new one. On eight festivals the home page has a greeting and a sky of its own.
 
 ## Running it
 
@@ -30,7 +30,8 @@ npm test
 
 - `index.html`, `home.css`: the home page, with one button per game; each game's picture is its `art.svg`
 - `scores/`: the page of scores
-- `greeting.js`: the greeting and the sky for the time of day
+- `greeting.js`: the greeting and the sky, for the festival or the time of day
+- `festivals/`: the festivals, their dates up to 2060, and the pictures in their skies
 - `shared/`: the look, messages, saving and offline support used by every game
 - `blocks/logic.js`, `numbers/logic.js`, `sudoku/logic.js`, `idioms/logic.js`, `sayings/logic.js`: the rules, and the puzzle makers
 - `blocks/game.js`, `sudoku/game.js`, `sayings/game.js`: drawing, touch and buttons
@@ -44,7 +45,7 @@ npm test
 - `shared/version.js`: the version shown on the home page and in messages; change it with every update
 - `blocks/effects.js`: the gold shine when rows clear, and the sparkles for four at once
 - `blocks/sounds.js`: the sound effects and music, made without any sound files
-- `shared/puzzle.css`, `shared/finish.js`, `shared/celebration.js`: what the puzzles share: their squares and tools, the closing message, and the show after the hardest level
+- `shared/puzzle.css`, `shared/finish.js`, `shared/celebration.js`: what the puzzles share: their squares and tools, the closing message, the notice of a new rank, and the show after the hardest level
 - `shared/sounds.js`: the wooden sounds of the puzzles, and the button that turns them off
 - `shared/speech.js`: reads Cantonese aloud, for 廣東俗語
 - `sw.js`: keeps everything playable offline

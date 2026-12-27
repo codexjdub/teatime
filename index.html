@@ -58,19 +58,19 @@
     import { VERSION } from './shared/version.js';
 
     function greet() {
-      const { time, words } = greetingAt(new Date().getHours());
-      document.getElementById('sky').dataset.time = time;
+      const { sky, words, ask } = greetingAt(new Date());
+      document.getElementById('sky').dataset.sky = sky;
       const greeting = document.getElementById('greeting');
       const level = highest(Object.keys(LEVEL_NAMES));
       if (!level) {
-        greeting.textContent = `${words}！今天玩甚麼？`;
+        greeting.textContent = `${words}！${ask}`;
         return;
       }
       const rank = document.createElement('b');
       rank.className = 'rank';
       rank.textContent = LEVEL_NAMES[level];
       greeting.textContent = `${words}，`;
-      greeting.append(rank, '！今天玩甚麼？');
+      greeting.append(rank, `！${ask}`);
     }
 
     greet();

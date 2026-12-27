@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 110">
+<g transform="translate(13.2 0) scale(.88)">
+<g stroke="#7fd0ff" stroke-width="2" stroke-linecap="round" fill="#7fd0ff">
+<path d="M77.8 34L90.4 34"/>
+<circle cx="96" cy="34" r="1"/>
+<path d="M76.5 38.9L87.4 45.2"/>
+<circle cx="92.2" cy="48" r="1"/>
+<path d="M72.9 42.5L79.2 53.4"/>
+<circle cx="82" cy="58.2" r="1"/>
+<path d="M68 43.8L68 56.4"/>
+<circle cx="68" cy="62" r="1"/>
+<path d="M63.1 42.5L56.8 53.4"/>
+<circle cx="54" cy="58.2" r="1"/>
+<path d="M59.5 38.9L48.6 45.2"/>
+<circle cx="43.8" cy="48" r="1"/>
+<path d="M58.2 34L45.6 34"/>
+<circle cx="40" cy="34" r="1"/>
+<path d="M59.5 29.1L48.6 22.8"/>
+<circle cx="43.8" cy="20" r="1"/>
+<path d="M63.1 25.5L56.8 14.6"/>
+<circle cx="54" cy="9.8" r="1"/>
+<path d="M68 24.2L68 11.6"/>
+<circle cx="68" cy="6" r="1"/>
+<path d="M72.9 25.5L79.2 14.6"/>
+<circle cx="82" cy="9.8" r="1"/>
+<path d="M76.5 29.1L87.4 22.8"/>
+<circle cx="92.2" cy="20" r="1"/>
+</g>
+<g stroke="#ffd84d" stroke-width="2" stroke-linecap="round" fill="#ffd84d">
+<path d="M30.6 20L36.4 20"/>
+<circle cx="39" cy="20" r="1"/>
+<path d="M29.5 22.9L34 26.7"/>
+<circle cx="36" cy="28.4" r="1"/>
+<path d="M26.8 24.5L27.8 30.2"/>
+<circle cx="28.3" cy="32.8" r="1"/>
+<path d="M23.7 23.9L20.8 29"/>
+<circle cx="19.5" cy="31.3" r="1"/>
+<path d="M21.7 21.6L16.2 23.6"/>
+<circle cx="13.8" cy="24.4" r="1"/>
+<path d="M21.7 18.4L16.2 16.4"/>
+<circle cx="13.8" cy="15.6" r="1"/>
+<path d="M23.7 16.1L20.8 11"/>
+<circle cx="19.5" cy="8.7" r="1"/>
+<path d="M26.8 15.5L27.8 9.8"/>
+<circle cx="28.3" cy="7.2" r="1"/>
+<path d="M29.5 17.1L34 13.3"/>
+<circle cx="36" cy="11.6" r="1"/>
+</g>
+<g stroke="#ff8fb3" stroke-width="2" stroke-linecap="round" fill="#ff8fb3">
+<path d="M12.8 54L16.4 54"/>
+<circle cx="18" cy="54" r="1"/>
+<path d="M12 56L14.5 58.5"/>
+<circle cx="15.7" cy="59.7" r="1"/>
+<path d="M10 56.8L10 60.4"/>
+<circle cx="10" cy="62" r="1"/>
+<path d="M8 56L5.5 58.5"/>
+<circle cx="4.3" cy="59.7" r="1"/>
+<path d="M7.2 54L3.6 54"/>
+<circle cx="2" cy="54" r="1"/>
+<path d="M8 52L5.5 49.5"/>
+<circle cx="4.3" cy="48.3" r="1"/>
+<path d="M10 51.2L10 47.6"/>
+<circle cx="10" cy="46" r="1"/>
+<path d="M12 52L14.5 49.5"/>
+<circle cx="15.7" cy="48.3" r="1"/>
+</g>
+</g>
+</svg>

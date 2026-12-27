@@ -1,10 +1,11 @@
 // A message over the game. `buttons` is a list of [name, action], or [name, action, note] for
 // a small note on the button; `main` says which stands out. `best` is a line about the best
-// result, `record` celebrates a new one, and `look` can add a class for a different look.
+// result, `record` celebrates a new one, `rank` announces a new rank in big letters, and `look`
+// can add a class for a different look.
 
 import { VERSION } from './version.js';
 
-// Stars around the message for a new record: across and down as a share of it, and the size.
+// Stars around the message for a new record or rank: across and down as a share of it, and the size.
 const STARS = [
   [4, 1, 84], [94, 3, 104], [52, -12, 60], [80, -16, 40], [14, -14, 46], [0, 50, 48], [101, 60, 58], [11, 107, 66],
   [70, 109, 44], [-14, 24, 56], [115, 32, 48], [-10, 84, 40], [113, 90, 72], [32, -30, 44], [68, -34, 66], [42, 124, 54],
@@ -21,18 +22,20 @@ export function close() {
   document.getElementById('app').inert = false;
 }
 
-export function say({ title, text = '', buttons, best = '', record = false, main = 0, look = '' }) {
+export function say({ title, text = '', buttons, best = '', record = false, rank = '', main = 0, look = '' }) {
   close();
   overlay = document.createElement('div');
   overlay.className = `overlay ${look}`;
   overlay.innerHTML = '<div class="stage"><div class="note" role="dialog" aria-modal="true" aria-labelledby="note-title" tabindex="-1">'
-    + '<div class="record">新紀錄！</div><h2 id="note-title"></h2><p></p><div class="best"></div>'
+    + '<div class="record">新紀錄！</div><h2 id="note-title"></h2><p></p><strong class="new-rank"></strong><div class="best"></div>'
     + '<div class="note-buttons"></div><small class="version"></small></div></div>';
   const note = overlay.querySelector('.note');
   overlay.querySelector('.record').hidden = !record;
   overlay.querySelector('h2').textContent = title;
   overlay.querySelector('p').textContent = text;
   overlay.querySelector('p').hidden = !text;
+  overlay.querySelector('.new-rank').textContent = rank;
+  overlay.querySelector('.new-rank').hidden = !rank;
   overlay.querySelector('.best').textContent = best;
   overlay.querySelector('.best').hidden = !best;
   overlay.querySelector('.version').textContent = VERSION;
@@ -58,7 +61,7 @@ export function say({ title, text = '', buttons, best = '', record = false, main
     });
     overlay.querySelector('.note-buttons').appendChild(button);
   });
-  if (record) {
+  if (record || rank) {
     STARS.forEach(([across, down, size], i) => {
       const star = document.createElement('i');
       star.className = 'star';
@@ -68,7 +71,7 @@ export function say({ title, text = '', buttons, best = '', record = false, main
   }
   document.body.appendChild(overlay);
   document.getElementById('app').inert = true;
-  note.focus();
+  note.focus({ preventScroll: true }); // it rises from below, and stars may stand outside the screen
 }
 
 export const goHome = () => { window.location.href = '../'; };

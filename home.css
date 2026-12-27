@@ -18,7 +18,8 @@ main {
   text-align: center;
 }
 
-/* The sky: greeting.js says which one. Its pictures stand at the two ends, clear of the words. */
+/* The sky: greeting.js says which one. Its pictures stand at the two ends, clear of the words. The
+   third of the backgrounds, if there is one, fills the sky with colour. */
 .sky {
   position: relative;
   padding: 15px 0 14px;
@@ -33,12 +34,12 @@ main {
   bottom: 0;
   left: 0;
   border-radius: inherit;
-  background-position: left bottom, right bottom;
+  background-position: left bottom, right bottom, left bottom;
   background-repeat: no-repeat;
-  background-size: auto 100%;
+  background-size: auto 100%, auto 100%, 100% 100%;
 }
 
-.sky[data-time]::before {
+.sky[data-sky]::before {
   animation: dawn 0.5s;
 }
 
@@ -46,25 +47,58 @@ main {
   from { opacity: 0; }
 }
 
-.sky[data-time="morning"]::before {
+.sky[data-sky="morning"]::before {
   background-color: #fbd9a8;
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 110'%3E%3Cg fill='%23ffb347'%3E%3Ccircle cx='18' cy='104' r='54' opacity='.3'/%3E%3Ccircle cx='18' cy='104' r='38'/%3E%3C/g%3E%3C/svg%3E"),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 110'%3E%3Cg fill='%23fff' opacity='.9'%3E%3Cellipse cx='62' cy='38' rx='34' ry='11'/%3E%3Cellipse cx='72' cy='29' rx='19' ry='12'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-.sky[data-time="afternoon"]::before {
+.sky[data-sky="afternoon"]::before {
   background-color: #bfe0f5;
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 110'%3E%3Cg fill='%23fff'%3E%3Cellipse cx='50' cy='42' rx='36' ry='11'/%3E%3Cellipse cx='62' cy='32' rx='20' ry='12'/%3E%3C/g%3E%3C/svg%3E"),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 110'%3E%3Ccircle cx='66' cy='37' r='23' fill='%23ffd24a'/%3E%3C/svg%3E");
 }
 
-.sky[data-time="evening"]::before {
+.sky[data-sky="evening"]::before {
   background-color: #2c3768;
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 110'%3E%3Cg fill='%23fff6d8'%3E%3Ccircle cx='24' cy='30' r='2.2'/%3E%3Ccircle cx='66' cy='20' r='1.7'/%3E%3Ccircle cx='88' cy='46' r='1.8'/%3E%3Ccircle cx='46' cy='54' r='1.5'/%3E%3Ccircle cx='16' cy='78' r='1.8'/%3E%3C/g%3E%3C/svg%3E"),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 110'%3E%3Cpath d='M68 16a23 23 0 1 0 15 39a19 19 0 1 1-15-39z' fill='%23ffe08a'/%3E%3Cg fill='%23fff6d8'%3E%3Ccircle cx='24' cy='24' r='1.7'/%3E%3Ccircle cx='97' cy='82' r='1.9'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* The festivals */
+.sky[data-sky="new-year"]::before {
+  background-image: url("festivals/new-year-left.svg"), url("festivals/new-year-right.svg"), linear-gradient(#2b2458, #5b3a86);
+}
+
+.sky[data-sky="spring"]::before {
+  background-image: url("festivals/spring-left.svg"), url("festivals/spring-right.svg"), linear-gradient(#b3231d, #d03c32);
+}
+
+.sky[data-sky="lanterns"]::before {
+  background-image: url("festivals/lanterns-left.svg"), url("festivals/lanterns-right.svg"), linear-gradient(#3a2a5e, #6a3f7c);
+}
+
+.sky[data-sky="mothers"]::before {
+  background-image: url("festivals/mothers-left.svg"), url("festivals/mothers-right.svg"), linear-gradient(#ffe3ea, #ffcdd8);
+}
+
+.sky[data-sky="dragon-boats"]::before {
+  background-image: url("festivals/dragon-boats-left.svg"), url("festivals/dragon-boats-right.svg"), linear-gradient(#d3f0e4, #9fdccb);
+}
+
+.sky[data-sky="moon"]::before {
+  background-image: url("festivals/moon-left.svg"), url("festivals/moon-right.svg"), linear-gradient(#24305f, #46508c);
+}
+
+.sky[data-sky="solstice"]::before {
+  background-image: url("festivals/solstice-left.svg"), url("festivals/solstice-right.svg"), linear-gradient(#e3ebf7, #c7d5ea);
+}
+
+.sky[data-sky="christmas"]::before {
+  background-image: url("festivals/christmas-left.svg"), url("festivals/christmas-right.svg"), linear-gradient(#1d5647, #2f7a62);
 }
 
 h1,
@@ -99,11 +133,28 @@ h1 {
   line-height: 1.2;
 }
 
-.sky[data-time="evening"] {
+/* A gold one, as the whole sky is red */
+.sky[data-sky="spring"] .rank {
+  background: #ffe28a;
+  color: #8c1a15;
+}
+
+/* The dark skies */
+.sky[data-sky="evening"],
+.sky[data-sky="new-year"],
+.sky[data-sky="spring"],
+.sky[data-sky="lanterns"],
+.sky[data-sky="moon"],
+.sky[data-sky="christmas"] {
   color: #fff;
 }
 
-.sky[data-time="evening"] .greeting {
+.sky[data-sky="evening"] .greeting,
+.sky[data-sky="new-year"] .greeting,
+.sky[data-sky="spring"] .greeting,
+.sky[data-sky="lanterns"] .greeting,
+.sky[data-sky="moon"] .greeting,
+.sky[data-sky="christmas"] .greeting {
   color: inherit;
 }
 
@@ -188,7 +239,7 @@ footer {
 
 /* The sun makes room for the longer greeting. */
 @media (max-width: 599px) {
-  .sky[data-time="morning"]::before { background-position: -30px bottom, right bottom; }
+  .sky[data-sky="morning"]::before { background-position: -30px bottom, right bottom; }
 }
 
 /* Taller phones */
@@ -271,5 +322,5 @@ footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sky[data-time]::before { animation: none; }
+  .sky[data-sky]::before { animation: none; }
 }

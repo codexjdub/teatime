@@ -1,9 +1,9 @@
 // Playing 廣東俗語: choosing how a saying ends, or what is missing from it.
 
 import { goHome, say } from '../shared/dialog.js';
-import { conclude } from '../shared/finish.js';
+import { conclude, keepResult } from '../shared/finish.js';
 import { TRIUMPH } from '../shared/levels.js';
-import { best, keepBest } from '../shared/records.js';
+import { best } from '../shared/records.js';
 import { playSound } from '../shared/sounds.js';
 import { canRead, onVoices, read, stopReading } from '../shared/speech.js';
 import { load, save } from '../shared/storage.js';
@@ -141,7 +141,7 @@ function next() {
 function end() {
   const done = level;
   const elements = [...$('saying').children, ...$('choices').querySelectorAll('.right span')];
-  const { before, beaten } = keepBest(`sayings-${done}`, score);
+  const { before, beaten, rank } = keepResult(`sayings-${done}`, score);
   const count = `一次就答中 ${score} 題`;
   round = null;
   store();
@@ -153,6 +153,7 @@ function end() {
       best: before === null ? '' : `${beaten ? '舊紀錄' : '最佳'} ${before} 題`,
       record: beaten,
     },
+    rank,
     honour: '俗語大王',
     points: (score * 100) / ROUND,
     elements,
