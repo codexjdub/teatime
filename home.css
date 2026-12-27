@@ -101,6 +101,10 @@ main {
   background-image: url("festivals/christmas-left.svg"), url("festivals/christmas-right.svg"), linear-gradient(#1d5647, #2f7a62);
 }
 
+.sky[data-sky="birthday"]::before {
+  background-image: url("festivals/birthday-left.svg"), url("festivals/birthday-right.svg"), linear-gradient(#fff4c4, #ffdf7e);
+}
+
 h1,
 .greeting {
   position: relative;
@@ -230,11 +234,53 @@ footer {
   box-shadow: 0 1px 0 #d9a441;
 }
 
-.version {
+footer .version {
   position: absolute;
-  right: 14px;
-  bottom: 12px;
+  right: 0;
+  bottom: 0;
   margin: 0;
+  padding: 16px 14px 12px; /* room for a finger; holding it opens the birthday */
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The birthday card, a red notice with the peaches of long life */
+.birthday .note h2 {
+  margin-right: -0.08em;
+  font-size: 48px;
+  letter-spacing: 0.08em;
+}
+
+.overlay.birthday .note p::after {
+  content: "";
+  display: block;
+  height: 104px;
+  margin-top: 12px;
+  border-radius: 12px;
+  background: #ffe9a3 url("festivals/birthday-left.svg") calc(50% + 9px) -4px / 169px no-repeat;
+}
+
+/* Choosing the birthday */
+.date {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 14px;
+  font-size: 25px;
+}
+
+.date select {
+  min-width: 84px;
+  height: 54px;
+  margin: 0 10px;
+  padding: 0 12px;
+  border: 2px solid var(--edge);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
 }
 
 /* The sun makes room for the longer greeting. */
@@ -261,7 +307,15 @@ footer {
   .name { font-size: 24px; line-height: 1.2; }
   footer { padding: 3px 10px 8px; }
   .scores { padding: 4px 20px; font-size: 18px; }
-  .version { bottom: 9px; font-size: 14px; }
+  footer .version { padding: 19px 14px 9px; font-size: 14px; }
+}
+
+/* The card and the choice on lower screens */
+@media (max-height: 520px) {
+  .date { margin-top: 6px; }
+  .date select { height: 46px; }
+  .birthday .note h2 { font-size: 38px; }
+  .overlay.birthday .note p::after { height: 78px; margin-top: 6px; background-position: calc(50% + 7px) -3px; background-size: 127px; }
 }
 
 /* The smallest phones */
@@ -303,7 +357,7 @@ footer {
   .about { font-size: 22px; }
   footer { padding: 8px 20px 18px; }
   .scores { padding: 9px 36px; border-radius: 32px; font-size: 27px; }
-  .version { right: 22px; bottom: 20px; }
+  footer .version { right: 8px; bottom: 8px; }
 }
 
 @media (min-width: 900px) and (min-height: 600px) {

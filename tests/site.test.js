@@ -17,7 +17,7 @@ test('every file of the games is kept for offline play', () => {
   const list = readFileSync(new URL('sw.js', root), 'utf8').match(/const FILES = \[(.*?)\]/s)[1];
   const kept = [...list.matchAll(/'(.*?)'/g)].map(([, file]) => file);
   const files = ['shared', 'festivals', 'blocks', 'numbers', 'sudoku', 'idioms', 'sayings', 'scores'].flatMap((folder) => readdirSync(new URL(folder, root)).map((name) => `${folder}/${name}`));
-  for (const file of ['home.css', 'greeting.js', ...files]) assert.ok(kept.includes(file.replace('index.html', '')), `${file} is missing from sw.js`);
+  for (const file of ['home.css', 'home.js', 'greeting.js', ...files]) assert.ok(kept.includes(file.replace('index.html', '')), `${file} is missing from sw.js`);
 });
 
 test('the greeting suits the time of day', () => {

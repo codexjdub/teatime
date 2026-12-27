@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="home.css">
 </head>
 <body>
-  <main>
+  <main id="app">
     <header class="sky" id="sky">
       <h1>歎吓茶</h1>
       <p class="greeting" id="greeting">今天玩甚麼？</p>
@@ -51,33 +51,7 @@
       <small class="version" id="version"></small>
     </footer>
   </main>
-  <script type="module">
-    import { greetingAt } from './greeting.js';
-    import { LEVEL_NAMES } from './shared/levels.js';
-    import { highest } from './shared/records.js';
-    import { VERSION } from './shared/version.js';
-
-    function greet() {
-      const { sky, words, ask } = greetingAt(new Date());
-      document.getElementById('sky').dataset.sky = sky;
-      const greeting = document.getElementById('greeting');
-      const level = highest(Object.keys(LEVEL_NAMES));
-      if (!level) {
-        greeting.textContent = `${words}！${ask}`;
-        return;
-      }
-      const rank = document.createElement('b');
-      rank.className = 'rank';
-      rank.textContent = LEVEL_NAMES[level];
-      greeting.textContent = `${words}，`;
-      greeting.append(rank, `！${ask}`);
-    }
-
-    greet();
-    document.addEventListener('visibilitychange', greet); // the page may stay open all day
-    window.addEventListener('pageshow', greet); // back from a game, perhaps with a higher rank
-    document.getElementById('version').textContent = VERSION;
-  </script>
+  <script type="module" src="home.js"></script>
   <script type="module" src="shared/offline.js"></script>
 </body>
 </html>

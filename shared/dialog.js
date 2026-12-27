@@ -1,11 +1,12 @@
 // A message over the game. `buttons` is a list of [name, action], or [name, action, note] for
 // a small note on the button; `main` says which stands out. `best` is a line about the best
-// result, `record` celebrates a new one, `rank` announces a new rank in big letters, and `look`
-// can add a class for a different look.
+// result, `record` celebrates a new one, and `rank` announces a new rank in big letters; both have
+// stars around them, and `hasStars` adds them to any other message. `extra` is an element to show
+// under the text, and `look` can add a class for a different look.
 
 import { VERSION } from './version.js';
 
-// Stars around the message for a new record or rank: across and down as a share of it, and the size.
+// Stars around the message: across and down as a share of it, and the size.
 const STARS = [
   [4, 1, 84], [94, 3, 104], [52, -12, 60], [80, -16, 40], [14, -14, 46], [0, 50, 48], [101, 60, 58], [11, 107, 66],
   [70, 109, 44], [-14, 24, 56], [115, 32, 48], [-10, 84, 40], [113, 90, 72], [32, -30, 44], [68, -34, 66], [42, 124, 54],
@@ -22,7 +23,7 @@ export function close() {
   document.getElementById('app').inert = false;
 }
 
-export function say({ title, text = '', buttons, best = '', record = false, rank = '', main = 0, look = '' }) {
+export function say({ title, text = '', buttons, best = '', record = false, rank = '', hasStars = false, extra = null, main = 0, look = '' }) {
   close();
   overlay = document.createElement('div');
   overlay.className = `overlay ${look}`;
@@ -38,6 +39,7 @@ export function say({ title, text = '', buttons, best = '', record = false, rank
   overlay.querySelector('.new-rank').hidden = !rank;
   overlay.querySelector('.best').textContent = best;
   overlay.querySelector('.best').hidden = !best;
+  if (extra) overlay.querySelector('.best').before(extra);
   overlay.querySelector('.version').textContent = VERSION;
   // A touch that began before the message came must not press a button on it.
   const opened = performance.now();
@@ -61,7 +63,7 @@ export function say({ title, text = '', buttons, best = '', record = false, rank
     });
     overlay.querySelector('.note-buttons').appendChild(button);
   });
-  if (record || rank) {
+  if (record || rank || hasStars) {
     STARS.forEach(([across, down, size], i) => {
       const star = document.createElement('i');
       star.className = 'star';
