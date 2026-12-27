@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { best, countFinished, finished, highest, keepBest } from '../shared/records.js';
+import { PREFIXES, best, countFinished, finished, highest, keepBest } from '../shared/records.js';
 
 const kept = new Map();
 globalThis.localStorage = {
@@ -75,4 +75,11 @@ test('the highest level finished in any puzzle game counts', () => {
   assert.equal(highest(levels), 'hard');
   keepBest('idioms2-expert', 900, true);
   assert.equal(highest(levels), 'expert');
+});
+
+test('a rank that was reached with the earlier, easier jigsaw stays', () => {
+  kept.clear();
+  keepBest('jigsaw-hard', 300, true);
+  assert.equal(highest(['easy', 'medium', 'hard', 'expert']), 'hard');
+  assert.equal(best(PREFIXES.jigsaw + 'hard'), null);
 });

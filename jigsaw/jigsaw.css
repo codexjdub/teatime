@@ -273,6 +273,13 @@
   margin-right: 6px;
 }
 
+#peek:disabled {
+  background: #ebe7ea;
+  box-shadow: none;
+  color: #8a8798;
+  cursor: default;
+}
+
 #peek[aria-pressed="true"] {
   border-color: var(--ink);
   background: var(--ink);

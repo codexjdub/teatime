@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
-import { KNOB, LEVELS, finishesLine, gridOf, isValidPuzzle, makePuzzle, piecesIn, sidesOf, take, trace } from '../jigsaw/logic.js';
+import { EDITION, KNOB, LEVELS, finishesLine, gridOf, isValidPuzzle, makePuzzle, piecesIn, sidesOf, take, trace } from '../jigsaw/logic.js';
 import { NATURE, PAINTINGS, VIEWS } from '../jigsaw/pictures.js';
 
 const LEVEL_KEYS = Object.keys(LEVELS);
@@ -20,13 +20,27 @@ function pointsOf(puzzle, piece, size = 100) {
 }
 
 test('the levels have more and more pieces', () => {
-  assert.deepEqual(LEVEL_KEYS.map(piecesIn), [12, 20, 35, 48]);
-  assert.deepEqual(gridOf({ level: 'easy', isTall: false }), { across: 4, down: 3 });
-  assert.deepEqual(gridOf({ level: 'easy', isTall: true }), { across: 3, down: 4 });
+  assert.deepEqual(LEVEL_KEYS.map(piecesIn), [20, 35, 63, 108]);
+  assert.deepEqual(gridOf({ level: 'easy', isTall: false, edition: EDITION }), { across: 5, down: 4 });
+  assert.deepEqual(gridOf({ level: 'easy', isTall: true, edition: EDITION }), { across: 4, down: 5 });
 });
 
 test('the faint picture is only at the two easier levels', () => {
   assert.deepEqual(LEVEL_KEYS.map((level) => LEVELS[level].isFaint), [true, true, false, false]);
+});
+
+test('the looks at the whole picture are counted only at the hardest level', () => {
+  assert.deepEqual(LEVEL_KEYS.map((level) => makePuzzle(level, false).looks), [undefined, undefined, undefined, 3]);
+});
+
+test('a puzzle that was begun in the first edition can be finished', () => {
+  const counts = { easy: [4, 3], medium: [5, 4], hard: [7, 5], expert: [8, 6] };
+  for (const [level, [long, short]] of Object.entries(counts)) {
+    const puzzle = { level, isTall: true, right: Array((short - 1) * long).fill(1), down: Array(short * (long - 1)).fill(-1), loose: [long * short - 1] };
+    assert.deepEqual(gridOf(puzzle), { across: short, down: long });
+    assert.ok(isValidPuzzle(puzzle), level);
+    assert.ok(!isValidPuzzle({ ...puzzle, edition: EDITION }), level);
+  }
 });
 
 test('a new puzzle has every piece on the tray once', () => {
@@ -88,10 +102,10 @@ test('taking a piece leaves the others where they are', () => {
 });
 
 test('a finished row or column is noticed', () => {
-  const puzzle = makePuzzle('easy', false); // 4 across, 3 down
-  assert.ok(finishesLine({ ...puzzle, loose: [4, 5, 6, 7, 8] }, 2)); // the top row
-  assert.ok(finishesLine({ ...puzzle, loose: [0, 2, 3, 4] }, 5)); // the second column
-  assert.ok(!finishesLine({ ...puzzle, loose: [1, 4] }, 5));
+  const puzzle = makePuzzle('easy', false); // 5 across, 4 down
+  assert.ok(finishesLine({ ...puzzle, loose: [5, 6, 7, 8, 9, 10] }, 2)); // the top row
+  assert.ok(finishesLine({ ...puzzle, loose: [0, 2, 3, 4, 5] }, 6)); // the second column
+  assert.ok(!finishesLine({ ...puzzle, loose: [1, 5] }, 6));
 });
 
 test('damaged saved games are refused', () => {
@@ -99,7 +113,7 @@ test('damaged saved games are refused', () => {
   assert.ok(isValidPuzzle(JSON.parse(JSON.stringify(puzzle))));
   for (const damage of [
     { level: 'huge' }, { isTall: 1 }, { right: [1] }, { down: puzzle.down.map(() => 0) }, { loose: [] },
-    { loose: [1, 1] }, { loose: [20] }, { loose: [0.5] }, { loose: null }, { isTall: false },
+    { loose: [1, 1] }, { loose: [35] }, { loose: [0.5] }, { loose: null }, { isTall: false }, { looks: -1 }, { looks: 'x' }, { edition: 1 },
   ]) assert.ok(!isValidPuzzle({ ...puzzle, ...damage }), JSON.stringify(damage));
   assert.ok(!isValidPuzzle(null));
 });

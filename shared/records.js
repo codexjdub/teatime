@@ -11,12 +11,14 @@ export function best(name) {
 }
 
 // In the puzzle games, the level's best result is kept under one of these and the level. The
-// sums came first and have nothing in front; the idioms have their edition, see idioms/logic.js.
-export const PREFIXES = { numbers: '', sudoku: 'sudoku-', idioms: 'idioms2-', sayings: 'sayings-', jigsaw: 'jigsaw-' };
+// sums came first and have nothing in front; the idioms and the jigsaw have their edition, see
+// their logic.js.
+export const PREFIXES = { numbers: '', sudoku: 'sudoku-', idioms: 'idioms2-', sayings: 'sayings-', jigsaw: 'jigsaw2-' };
+const EARLIER = ['jigsaw-']; // easier than now, but a rank that was reached there stays
 
 // The last of `levels` that was finished in any puzzle game, or null if there is none yet.
 export function highest(levels) {
-  const isFinished = (level) => Object.values(PREFIXES).some((prefix) => best(prefix + level) !== null);
+  const isFinished = (level) => Object.values(PREFIXES).concat(EARLIER).some((prefix) => best(prefix + level) !== null);
   return levels.filter(isFinished).pop() || null;
 }
 

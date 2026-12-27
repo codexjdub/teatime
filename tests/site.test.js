@@ -4,6 +4,7 @@ import test from 'node:test';
 import { festivalOn } from '../festivals/festivals.js';
 import { greetingAt } from '../greeting.js';
 import { EDITION } from '../idioms/logic.js';
+import { EDITION as JIGSAW_EDITION } from '../jigsaw/logic.js';
 import { PREFIXES } from '../shared/records.js';
 import { VERSION } from '../shared/version.js';
 
@@ -69,6 +70,7 @@ test('a festival greets all day, with its own sky', () => {
   }
 });
 
-test('the idiom times that count are those of the newest edition', () => {
+test('the times that count are those of the newest edition', () => {
   assert.equal(PREFIXES.idioms, `idioms${EDITION}-`);
+  assert.equal(PREFIXES.jigsaw, `jigsaw${JIGSAW_EDITION}-`);
 });

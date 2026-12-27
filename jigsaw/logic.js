@@ -4,31 +4,44 @@ import { LEVEL_NAMES } from '../shared/levels.js';
 import { shuffled } from '../shared/shuffle.js';
 
 // `long` and `short` are how many pieces go along the two sides of the picture. With `isFaint`
-// the picture can be seen faintly on the board.
+// the picture can be seen faintly on the board. `looks` is how often the player may look at the
+// whole picture; without it, as often as they like.
 export const LEVELS = {
-  easy: { name: LEVEL_NAMES.easy, long: 4, short: 3, isFaint: true },
-  medium: { name: LEVEL_NAMES.medium, long: 5, short: 4, isFaint: true },
-  hard: { name: LEVEL_NAMES.hard, long: 7, short: 5, isFaint: false },
-  expert: { name: LEVEL_NAMES.expert, long: 8, short: 6, isFaint: false },
+  easy: { name: LEVEL_NAMES.easy, long: 5, short: 4, isFaint: true },
+  medium: { name: LEVEL_NAMES.medium, long: 7, short: 5, isFaint: true },
+  hard: { name: LEVEL_NAMES.hard, long: 9, short: 7, isFaint: false },
+  expert: { name: LEVEL_NAMES.expert, long: 12, short: 9, isFaint: false, looks: 3 },
+};
+
+// Goes up when the levels are made harder. The fastest times of each edition are kept apart, and
+// a puzzle that was begun in the first one, which had fewer pieces, can still be finished.
+export const EDITION = 2;
+const FIRST = {
+  easy: { long: 4, short: 3 },
+  medium: { long: 5, short: 4 },
+  hard: { long: 7, short: 5 },
+  expert: { long: 8, short: 6 },
 };
 
 export const piecesIn = (level) => LEVELS[level].long * LEVELS[level].short;
 
 // How many pieces go across and down, for an upright (`isTall`) or a lying picture.
-export function gridOf({ level, isTall }) {
-  const { long, short } = LEVELS[level];
+export function gridOf({ level, isTall, edition }) {
+  const { long, short } = (edition === EDITION ? LEVELS : FIRST)[level];
   return isTall ? { across: short, down: long } : { across: long, down: short };
 }
 
 // `right` and `down` tell for every cut between two pieces whose knob it is: 1 for the piece on
 // the left or above, -1 for the other. `loose` are the pieces still to be placed, in their
-// order on the tray.
+// order on the tray. `looks` are those that are left, if they are counted.
 export function makePuzzle(level, isTall, random = Math.random) {
-  const { across, down } = gridOf({ level, isTall });
+  const { across, down } = gridOf({ level, isTall, edition: EDITION });
   const cuts = (count) => Array.from({ length: count }, () => (random() < 0.5 ? 1 : -1));
   return {
+    edition: EDITION,
     level,
     isTall,
+    looks: LEVELS[level].looks,
     right: cuts((across - 1) * down),
     down: cuts(across * (down - 1)),
     loose: shuffled([...Array(across * down).keys()], random),
@@ -39,8 +52,9 @@ export function isValidPuzzle(puzzle) {
   if (!puzzle || !LEVELS[puzzle.level] || typeof puzzle.isTall !== 'boolean') return false;
   const { across, down } = gridOf(puzzle);
   const areCuts = (list, count) => Array.isArray(list) && list.length === count && list.every((knob) => knob === 1 || knob === -1);
-  const { loose } = puzzle;
+  const { loose, looks } = puzzle;
   return areCuts(puzzle.right, (across - 1) * down) && areCuts(puzzle.down, across * (down - 1))
+    && (looks === undefined || (Number.isInteger(looks) && looks >= 0))
     && Array.isArray(loose) && loose.length > 0 && new Set(loose).size === loose.length
     && loose.every((piece) => Number.isInteger(piece) && piece >= 0 && piece < across * down);
 }

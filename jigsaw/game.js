@@ -4,7 +4,7 @@ import { best, timeText } from '../shared/records.js';
 import { shuffled } from '../shared/shuffle.js';
 import { playMove, playSound } from '../shared/sounds.js';
 import { load, save } from '../shared/storage.js';
-import { KNOB, LEVELS, finishesLine, gridOf, isValidPuzzle, makePuzzle, piecesIn, sidesOf, take, trace } from './logic.js';
+import { EDITION, KNOB, LEVELS, finishesLine, gridOf, isValidPuzzle, makePuzzle, piecesIn, sidesOf, take, trace } from './logic.js';
 import { addPhoto, isTall, keepPictures, loadFine, loadPicture, ownPhotos, removePhoto } from './photos.js';
 import { NATURE, PAINTINGS, VIEWS } from './pictures.js';
 import { view } from './viewer.js';
@@ -12,6 +12,7 @@ import { view } from './viewer.js';
 const HOW_TO = '將拼圖塊拖到板上，\n放啱位就會自己黐實。';
 const DRAG_START = 8; // pixels a finger moves before a tap becomes a drag
 const NEAR = 0.65; // how far from its place a piece still fits, as a share of its size
+const REACH = 16; // and at least this far, since a finger cannot aim better on a small phone
 const ENOUGH = 6; // pieces the tray should show at once, if need be a little smaller
 const SMALLEST = 0.6;
 const EDGE = KNOB + 0.07; // room around a piece for its knobs and its shadow, as a share of its size
@@ -280,12 +281,14 @@ function draw() {
     canvas.hidden = !isShown;
     if (isShown) put(piece, ...middleOf(place), size.scale);
   });
-  const count = piecesIn(level);
+  const count = elements.length;
   board.setAttribute('aria-label', `已經砌好 ${count - puzzle.loose.length} 塊，共 ${count} 塊`);
   $('page').textContent = `第 ${page + 1}/${pages()} 盤`;
   $('controls').classList.toggle('single', pages() === 1);
   $('peek').setAttribute('aria-pressed', String(peeking));
-  $('peek').lastChild.textContent = peeking ? '繼續砌' : '睇原圖';
+  const { looks } = puzzle;
+  $('peek').lastChild.textContent = peeking ? '繼續砌' : `睇原圖${looks === undefined ? '' : ` ${looks}`}`;
+  $('peek').disabled = looks === 0 && !peeking;
   $('level').textContent = LEVELS[level].name;
   $('clock').textContent = timeText(seconds);
 }
@@ -403,13 +406,16 @@ function admire(last, goOn) {
   });
 }
 
+// The name the fastest time is kept under
+const recordOf = (key, edition = EDITION) => `jigsaw${edition === EDITION ? EDITION : ''}-${key}`;
+
 function complete(last) {
   running = false;
   const done = level;
   save('jigsaw', { level }); // the puzzle itself stays until the picture has been admired
   finish({
     game: 'jigsaw',
-    record: `jigsaw-${done}`,
+    record: recordOf(done, puzzle.edition || 1),
     level: LEVELS[done].name,
     seconds,
     isExpert: done === 'expert',
@@ -457,7 +463,7 @@ const isOnBoard = (x, y) => {
 // Tries a piece with its middle at (x, y). Away from its place it goes back to the tray.
 function tryAt(piece, x, y) {
   const [homeX, homeY] = homeOf(piece);
-  if (Math.hypot(x - homeX, y - homeY) <= NEAR * (size.width + size.height) / 2) {
+  if (Math.hypot(x - homeX, y - homeY) <= Math.max(REACH, NEAR * (size.width + size.height) / 2)) {
     settle(piece);
     return;
   }
@@ -470,6 +476,10 @@ function tryAt(piece, x, y) {
 
 function peek(isPeeking) {
   peeking = isPeeking;
+  if (peeking && puzzle.looks !== undefined) {
+    puzzle.looks--;
+    store();
+  }
   drawBoard();
   draw();
 }
@@ -589,7 +599,7 @@ function chooseLevel(name, photo) {
   running = false;
   const names = Object.keys(LEVELS);
   const about = (key) => {
-    const fastest = best(`jigsaw-${key}`);
+    const fastest = best(recordOf(key));
     return `${piecesIn(key)} 塊${fastest === null ? '' : `，最快 ${timeText(fastest)}`}`;
   };
   const buttons = names.map((key) => [LEVELS[key].name, () => newPuzzle(key, name, photo), about(key)]);
