@@ -1,10 +1,4 @@
-/* Brush characters on the red practice squares of a copybook. The font only has the characters
-   in list.js; README.md explains how to renew it. */
-@font-face {
-  font-family: Kai;
-  src: url("../fonts/kai.woff2") format("woff2");
-  font-display: swap;
-}
+/* Brush characters on the red practice squares of a copybook */
 
 .square,
 .tile,

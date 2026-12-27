@@ -20,6 +20,7 @@ const FILES = [
   'shared/crossword.js',
   'shared/dialog.js',
   'shared/finish.js',
+  'shared/kai.css',
   'shared/offline.js',
   'shared/records.js',
   'shared/shuffle.js',
@@ -45,6 +46,11 @@ const FILES = [
   'idioms/list.js',
   'idioms/logic.js',
   'idioms/others.js',
+  'sayings/',
+  'sayings/sayings.css',
+  'sayings/game.js',
+  'sayings/list.js',
+  'sayings/logic.js',
   'fonts/kai.woff2',
 ];
 

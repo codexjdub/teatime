@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>廣東俗語 · 下午茶</title>
+  <meta name="description" content="上半句你識，下半句呢？">
+  <meta name="theme-color" content="#dcd9e6">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="下午茶">
+  <link rel="stylesheet" href="../shared/style.css">
+  <link rel="stylesheet" href="../shared/puzzle.css">
+  <link rel="stylesheet" href="../shared/kai.css">
+  <link rel="stylesheet" href="sayings.css">
+  <link rel="preload" href="../fonts/kai.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+  <div class="app" id="app">
+    <header>
+      <a class="round" href="../" aria-label="返回主頁"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5M6 10v9.5h4.500V14h3v5.500H18V10"/></svg></a>
+      <h1>廣東俗語</h1>
+      <button class="level" id="level" type="button" aria-label="選擇難度"></button>
+      <span class="clock" id="progress"></span>
+      <button class="round" id="sound" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+      <button class="round" id="pause" type="button" aria-label="暫停"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg></button>
+    </header>
+    <main class="paper" id="play">
+      <div class="scene" id="scene" aria-hidden="true"></div>
+      <h2 class="saying" id="saying"></h2>
+      <p class="ask" id="ask"></p>
+      <div class="choices" id="choices"></div>
+      <p class="tell" aria-live="polite"><b id="verdict"></b><span id="meaning"></span></p>
+      <div class="onward"><button type="button" id="next" hidden></button></div>
+    </main>
+  </div>
+  <script type="module" src="game.js"></script>
+  <script type="module" src="../shared/offline.js"></script>
+</body>
+</html>

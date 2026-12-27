@@ -123,10 +123,10 @@ export function prepareSound() {
 }
 
 // `squares` is where the solved puzzle is on the screen: [{ x, y, size, text }], from the middle
-// of each square. `honour` is what the player is called under the title. `onEnd` is called once,
-// when the show is over or skipped; the lights go on behind the closing message until `stop` is
-// called.
-export function celebrate({ squares, honour, isSilent, onEnd }) {
+// of each square. `points` is the score out of 100. `honour` is what the player is called under
+// the title. `onEnd` is called once, when the show is over or skipped; the lights go on behind
+// the closing message until `stop` is called.
+export function celebrate({ squares, points = 100, honour, isSilent, onEnd }) {
   const stage = document.createElement('div');
   stage.className = 'party';
   const canvas = document.createElement('canvas');
@@ -517,7 +517,7 @@ export function celebrate({ squares, honour, isSilent, onEnd }) {
     pen.font = `900 ${size * 0.62}px Arial`;
     pen.textAlign = 'center';
     pen.textBaseline = 'middle';
-    pen.fillText('100', ahead.x, ahead.y);
+    pen.fillText(String(points), ahead.x, ahead.y);
     const spots = [];
     let walked = 0;
     let need = size * 1.15;
@@ -582,7 +582,7 @@ export function celebrate({ squares, honour, isSilent, onEnd }) {
   }
 
   function drawTitle(t) {
-    const text = '全部答對！';
+    const text = points === 100 ? '全部答對！' : '真係犀利！';
     const size = titleSize();
     const { x, y } = middle();
     pen.save();
@@ -767,7 +767,7 @@ export function celebrate({ squares, honour, isSilent, onEnd }) {
   cannons(BANG + 1);
   const END = 16.5;
   for (let t = BANG + 1.2; t < END - 0.6; t += 0.52) at(t, () => launch());
-  at(5.6, () => write('100分', W / 2, H * 0.68, Math.min(W * 0.72, 560), GOLDS));
+  at(5.6, () => write(`${points}分`, W / 2, H * 0.68, Math.min(W * 0.72, 560), GOLDS));
   at(END - 3.4, () => write('叻叻叻', W / 2, H * 0.68, Math.min(W * 0.8, 620), ['#ff5a4d', '#ff8fc7', '#ffd84d']));
   ['heart', 'star', 'ring', 'heart', 'willow', 'ball', 'star'].forEach((shape, i) => {
     at(END - 1.5 + i * 0.09, () => launch(W * (0.1 + i * 0.133), H * (0.16 + (i % 2) * 0.14), shape));
