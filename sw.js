@@ -8,6 +8,7 @@ const SLOW_MS = 3000;
 const FILES = [
   './',
   'home.css',
+  'greeting.js',
   'manifest.webmanifest',
   'icons/icon.svg',
   'icons/icon-180.png',
@@ -25,6 +26,7 @@ const FILES = [
   'shared/records.js',
   'shared/shuffle.js',
   'shared/sounds.js',
+  'shared/speech.js',
   'shared/storage.js',
   'shared/version.js',
   'blocks/',

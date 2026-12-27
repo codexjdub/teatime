@@ -32,7 +32,10 @@
       <p class="ask" id="ask"></p>
       <div class="choices" id="choices"></div>
       <p class="tell" aria-live="polite"><b id="verdict"></b><span id="meaning"></span></p>
-      <div class="onward"><button type="button" id="next" hidden></button></div>
+      <div class="onward">
+        <button type="button" id="read" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>讀出嚟</button>
+        <button type="button" id="next" hidden></button>
+      </div>
     </main>
   </div>
   <script type="module" src="game.js"></script>

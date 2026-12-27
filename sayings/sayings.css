@@ -101,17 +101,43 @@
 }
 
 .onward {
+  display: flex;
+  justify-content: center;
   height: 56px;
 }
 
-#next {
-  min-width: 170px;
-  height: 56px;
-  padding: 0 34px;
+.onward button {
+  height: 100%;
+  margin: 0 6px;
   border-radius: 17px;
+  font-size: 23px;
+  white-space: nowrap;
+}
+
+#next {
+  min-width: 130px;
+  padding: 0 28px;
   background: var(--ink);
   color: #fff;
-  font-size: 23px;
+}
+
+#read {
+  display: flex;
+  align-items: center;
+  padding: 0 20px 0 16px;
+  border: 2px solid var(--blue-line);
+  background: #fff;
+  color: var(--blue);
+}
+
+#read .icon {
+  margin-right: 7px;
+}
+
+#read.reading {
+  border-color: #3f9566;
+  background: #dcefe2;
+  color: #1c6b41;
 }
 
 /* Long choices stand below each other on a phone. */
@@ -131,8 +157,11 @@
   .choices { grid-gap: 18px; max-width: 760px; }
   .choices button { min-height: 100px; border-radius: 18px; font-size: min(52px, calc(var(--choice) / var(--letters) / 1.2)); }
   .tell { min-height: 92px; font-size: 29px; }
-  .onward, #next { height: 70px; }
-  #next { min-width: 230px; font-size: 28px; }
+  .onward { height: 70px; }
+  .onward button { margin: 0 9px; font-size: 28px; }
+  #next { min-width: 200px; }
+  #read { padding: 0 28px 0 24px; }
+  #read .icon { width: 34px; height: 34px; margin-right: 10px; }
 }
 
 /* Held sideways: the choices stand beside the saying. */
@@ -165,8 +194,8 @@
   .choices, .long .choices { grid-gap: 8px; }
   .choices button { min-height: 56px; font-size: min(32px, calc(var(--choice) / var(--letters) / 1.15)); }
   .long .choices button { min-height: 42px; font-size: min(26px, calc(var(--choice) / var(--letters) / 1.15)); }
-  .onward, #next { height: 46px; }
-  #next { font-size: 20px; }
+  .onward { height: 46px; }
+  .onward button { font-size: 20px; }
 }
 
 /* The smallest phones */
@@ -178,8 +207,8 @@
   .choices button { min-height: 50px; }
   .long .choices button { min-height: 44px; font-size: 25px; }
   .tell { min-height: 46px; }
-  .onward, #next { height: 44px; }
-  #next { font-size: 20px; }
+  .onward { height: 44px; }
+  .onward button { font-size: 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

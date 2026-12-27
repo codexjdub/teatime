@@ -8,7 +8,7 @@ Small, unhurried browser games in Traditional Chinese, made for tablets and phon
 | 數學填字 | `numbers/` | A crossword of sums. Place the loose numbers so that every sum is right. Four levels, and every puzzle has exactly one answer. Finishing the hardest level sets off a big show. Soft wooden sounds, which can be turned off. |
 | 數獨 | `sudoku/` | Sudoku. A wrong number turns red at once. Four levels, and every puzzle has exactly one answer that can be worked out without guessing. The two harder levels have small notes, and the hardest ends with the same big show. The same soft sounds. |
 | 成語填字 | `idioms/` | A crossword of four-character idioms. Place the loose characters so that every idiom is right; each finished idiom shows its meaning. Four levels, and every puzzle has exactly one answer. The harder the level, the fewer characters are printed and the more loose ones only seem to fit. Idioms used lately rest for a while. The same show and sounds. |
-| 廣東俗語 | `sayings/` | Cantonese sayings, ten to a round. Choose the second half of a saying, or the characters missing from it; every answer is explained. Four levels, from sayings nearly everybody knows to rare ones, and the hardest gives only one try. Sayings used lately rest for a while. A good round at the hardest level ends with the same show. The same sounds. |
+| 廣東俗語 | `sayings/` | Cantonese sayings, ten to a round. Choose the second half of a saying, or the characters missing from it; every answer is explained. A button reads the saying aloud in the device's own Cantonese voice. Four levels, from sayings nearly everybody knows to rare ones, and the hardest gives only one try. Sayings used lately rest for a while. A good round at the hardest level ends with the same show. The same sounds. |
 
 ## Running it
 
@@ -27,6 +27,7 @@ npm test
 ## How it is laid out
 
 - `index.html`, `home.css`: the home page, with one button per game
+- `greeting.js`: the greeting and the sky for the time of day
 - `shared/`: the look, messages, saving and offline support used by every game
 - `blocks/logic.js`, `numbers/logic.js`, `sudoku/logic.js`, `idioms/logic.js`, `sayings/logic.js`: the rules, and the puzzle makers
 - `blocks/game.js`, `sudoku/game.js`, `sayings/game.js`: drawing, touch and buttons
@@ -41,6 +42,7 @@ npm test
 - `blocks/sounds.js`: the sound effects and music, made without any sound files
 - `shared/puzzle.css`, `shared/finish.js`, `shared/celebration.js`: what the puzzles share: their squares and tools, the closing message, and the show after the hardest level
 - `shared/sounds.js`: the wooden sounds of the puzzles, and the button that turns them off
+- `shared/speech.js`: reads Cantonese aloud, for 廣東俗語
 - `sw.js`: keeps everything playable offline
 
 To add a game, give it a folder, add a button to `index.html`, and list its files in `sw.js`.

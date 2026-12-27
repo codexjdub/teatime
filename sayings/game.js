@@ -4,6 +4,7 @@ import { goHome, say } from '../shared/dialog.js';
 import { conclude } from '../shared/finish.js';
 import { best, keepBest } from '../shared/records.js';
 import { playSound } from '../shared/sounds.js';
+import { canRead, onVoices, read, stopReading } from '../shared/speech.js';
 import { load, save } from '../shared/storage.js';
 import { LEVELS, ROUND, SAYINGS, isValidRound, makeRound } from './logic.js';
 
@@ -48,6 +49,11 @@ function write(parent, text, className) {
   });
 }
 
+// Before the answer there is only a first half to read; a saying with a gap has to wait.
+function drawReader() {
+  $('read').hidden = !round || !canRead() || (!answered && SAYINGS[round[at].saying].kind === 'gap');
+}
+
 function draw() {
   const { saying, choices } = round[at];
   const { kind, before, answer, after, meaning, picture } = SAYINGS[saying];
@@ -84,14 +90,24 @@ function draw() {
   const isRight = answered && (missed.length === 0 || !LEVELS[level].once);
   $('verdict').textContent = !answered ? '' : missed.length === 0 ? '啱晒！' : isRight ? '係呢個！' : '答案係綠色嗰個';
   $('meaning').textContent = !answered ? '' : isGap ? saying : meaning;
+  drawReader();
   $('next').hidden = !answered;
   $('next').textContent = at === ROUND - 1 ? '睇成績' : '下一題';
 }
 
 /* Playing */
 
+function readAloud() {
+  if (!round) return;
+  const { kind, before, answer, after } = SAYINGS[round[at].saying];
+  const whole = kind === 'gap' ? before + answer + after : `${before}，${answer}`;
+  read(answered ? whole : before, () => $('read').classList.remove('reading'));
+  $('read').classList.add('reading');
+}
+
 function choose(choice) {
   if (answered) return;
+  stopReading();
   const isRight = choice === SAYINGS[round[at].saying].answer;
   if (isRight) {
     answered = true;
@@ -108,6 +124,7 @@ function choose(choice) {
 
 function next() {
   if (!round || !answered) return;
+  stopReading();
   if (at === ROUND - 1) {
     end();
     return;
@@ -162,6 +179,7 @@ function newRound(chosen) {
 }
 
 function chooseLevel() {
+  stopReading();
   const names = Object.keys(LEVELS);
   const highest = (name) => {
     const count = best(`sayings-${name}`);
@@ -179,12 +197,15 @@ function chooseLevel() {
 
 function pause() {
   if (!round) return;
+  stopReading();
   say({ title: '暫停', text: `第 ${at + 1} 題，答中 ${score} 題`, buttons: [['繼續', draw], ['開始新局', chooseLevel], ['返回主頁', goHome]] });
 }
 
 $('next').addEventListener('click', next);
+$('read').addEventListener('click', readAloud);
 $('level').addEventListener('click', () => round && chooseLevel());
 $('pause').addEventListener('click', pause);
+onVoices(drawReader);
 
 if (restore()) {
   draw();
