@@ -1,4 +1,4 @@
-# 下午茶 · teatime
+# 歎吓茶 · teatime
 
 Small, unhurried browser games in Traditional Chinese, made for tablets and phones. No ads or accounts, and they work offline after the first visit.
 
