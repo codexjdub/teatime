@@ -53,17 +53,29 @@
   </main>
   <script type="module">
     import { greetingAt } from './greeting.js';
+    import { LEVEL_NAMES } from './shared/levels.js';
+    import { highest } from './shared/records.js';
     import { VERSION } from './shared/version.js';
 
     function greet() {
       const { time, words } = greetingAt(new Date().getHours());
       document.getElementById('sky').dataset.time = time;
-      document.getElementById('greeting').textContent = `${words}！今天玩甚麼？`;
+      const greeting = document.getElementById('greeting');
+      const level = highest(Object.keys(LEVEL_NAMES));
+      if (!level) {
+        greeting.textContent = `${words}！今天玩甚麼？`;
+        return;
+      }
+      const rank = document.createElement('b');
+      rank.className = 'rank';
+      rank.textContent = LEVEL_NAMES[level];
+      greeting.textContent = `${words}，`;
+      greeting.append(rank, '！今天玩甚麼？');
     }
 
     greet();
     document.addEventListener('visibilitychange', greet); // the page may stay open all day
-    window.addEventListener('pageshow', greet);
+    window.addEventListener('pageshow', greet); // back from a game, perhaps with a higher rank
     document.getElementById('version').textContent = VERSION;
   </script>
   <script type="module" src="shared/offline.js"></script>

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { best, countFinished, finished, keepBest } from '../shared/records.js';
+import { best, countFinished, finished, highest, keepBest } from '../shared/records.js';
 
 const kept = new Map();
 globalThis.localStorage = {
@@ -60,4 +60,19 @@ test('a damaged count starts again', () => {
     countFinished('sudoku');
     assert.equal(finished('sudoku'), 1);
   }
+});
+
+test('the highest level finished in any puzzle game counts', () => {
+  const levels = ['easy', 'medium', 'hard', 'expert'];
+  kept.clear();
+  assert.equal(highest(levels), null);
+  keepBest('blocks', 5000);
+  assert.equal(highest(levels), null);
+  keepBest('sayings-easy', 0);
+  assert.equal(highest(levels), 'easy');
+  keepBest('hard', 300, true);
+  keepBest('sudoku-medium', 200, true);
+  assert.equal(highest(levels), 'hard');
+  keepBest('idioms2-expert', 900, true);
+  assert.equal(highest(levels), 'expert');
 });

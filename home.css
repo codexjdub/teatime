@@ -83,6 +83,20 @@ h1 {
   font-size: 21px;
   font-weight: 500;
   line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* The highest level that was finished, like the plaque over a scholar's door */
+.rank {
+  display: inline-block;
+  margin: 0 3px;
+  padding: 0 9px;
+  border: 2px solid #ffd84d;
+  border-radius: 7px;
+  background: linear-gradient(#d8443a, #b3231d);
+  box-shadow: 0 0 0 1px #8c1a15;
+  color: #ffe9a3;
+  line-height: 1.2;
 }
 
 .sky[data-time="evening"] {
@@ -170,6 +184,11 @@ footer {
   right: 14px;
   bottom: 12px;
   margin: 0;
+}
+
+/* The sun makes room for the longer greeting. */
+@media (max-width: 599px) {
+  .sky[data-time="morning"]::before { background-position: -30px bottom, right bottom; }
 }
 
 /* Taller phones */

@@ -10,7 +10,7 @@ Small, unhurried browser games in Traditional Chinese, made for tablets and phon
 | 成語填字 | `idioms/` | A crossword of four-character idioms. Place the loose characters so that every idiom is right; each finished idiom shows its meaning. Four levels, and every puzzle has exactly one answer. The harder the level, the fewer characters are printed and the more loose ones only seem to fit. Idioms used lately rest for a while. The same show and sounds. |
 | 廣東俗語 | `sayings/` | Cantonese sayings, ten to a round. Choose the second half of a saying, or the characters missing from it; every answer is explained. A button reads the saying aloud in the device's own Cantonese voice. Four levels, from sayings nearly everybody knows to rare ones, and the hardest gives only one try. Sayings used lately rest for a while. A good round at the hardest level ends with the same show. The same sounds. |
 
-A gold button on the home page opens 我的成績, `scores/`: the best score and the fastest times, a cup for every level that was finished, and how many games were finished.
+A gold button on the home page opens 我的成績, `scores/`: the best score and the fastest times, a cup for every level that was finished, and how many games were finished. The home page greets the player by the highest level finished in any puzzle game.
 
 ## Running it
 

@@ -1,14 +1,13 @@
 // 我的成績: the best results of every game, with a cup for each level that was finished.
 
 import { LEVEL_NAMES } from '../shared/levels.js';
-import { best, finished, timeText } from '../shared/records.js';
+import { PREFIXES, best, finished, timeText } from '../shared/records.js';
 
-// `prefix` and the level make the name that a best result is kept under.
 const PUZZLES = [
-  { game: 'numbers', title: '數學填字', prefix: '', label: '最快', show: timeText },
-  { game: 'sudoku', title: '數獨', prefix: 'sudoku-', label: '最快', show: timeText },
-  { game: 'idioms', title: '成語填字', prefix: 'idioms2-', label: '最快', show: timeText },
-  { game: 'sayings', title: '廣東俗語', prefix: 'sayings-', label: '最佳', show: (count) => `${count} 題` },
+  { game: 'numbers', title: '數學填字', label: '最快', show: timeText },
+  { game: 'sudoku', title: '數獨', label: '最快', show: timeText },
+  { game: 'idioms', title: '成語填字', label: '最快', show: timeText },
+  { game: 'sayings', title: '廣東俗語', label: '最佳', show: (count) => `${count} 題` },
 ];
 
 const STAR = '<path class="badge" d="M24 10.5l2.3 4.9 5.3.6-3.9 3.7 1 5.3-4.7-2.6-4.7 2.6 1-5.3-3.9-3.7 5.3-.6z"/>';
@@ -26,10 +25,10 @@ function blocksCard() {
   return `<section class="card"><div class="top">${heading('blocks', '俄羅斯方塊')}<span class="label">最高分</span>${score}</div></section>`;
 }
 
-function puzzleCard({ game, title, prefix, label, show }) {
+function puzzleCard({ game, title, label, show }) {
   const count = finished(game);
   const levels = Object.keys(LEVEL_NAMES).map((level) => {
-    const value = best(prefix + level);
+    const value = best(PREFIXES[game] + level);
     return `<li>${cup(level, value !== null)}<span>${LEVEL_NAMES[level]}</span>${result(value, show)}</li>`;
   });
   return `<section class="card"><div class="top">${heading(game, title)}<span class="label">${label}</span>`

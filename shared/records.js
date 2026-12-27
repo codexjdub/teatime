@@ -10,6 +10,16 @@ export function best(name) {
   return Number.isFinite(value) && value >= 0 ? value : null;
 }
 
+// In the puzzle games, the level's best result is kept under one of these and the level. The
+// sums came first and have nothing in front; the idioms have their edition, see idioms/logic.js.
+export const PREFIXES = { numbers: '', sudoku: 'sudoku-', idioms: 'idioms2-', sayings: 'sayings-' };
+
+// The last of `levels` that was finished in any puzzle game, or null if there is none yet.
+export function highest(levels) {
+  const isFinished = (level) => Object.values(PREFIXES).some((prefix) => best(prefix + level) !== null);
+  return levels.filter(isFinished).pop() || null;
+}
+
 // Keeps `value` if it is the best so far. Gives the earlier best, and whether it was beaten;
 // a first result beats nothing. `lowest` is for times, where less is better.
 export function keepBest(name, value, lowest = false) {
