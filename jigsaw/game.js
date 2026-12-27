@@ -5,7 +5,8 @@ import { shuffled } from '../shared/shuffle.js';
 import { playMove, playSound } from '../shared/sounds.js';
 import { load, save } from '../shared/storage.js';
 import { KNOB, LEVELS, finishesLine, gridOf, isValidPuzzle, makePuzzle, piecesIn, sidesOf, take, trace } from './logic.js';
-import { PICTURES, addPhoto, isTall, loadPicture, ownPhotos, removePhoto } from './photos.js';
+import { addPhoto, isTall, keepPictures, loadPicture, ownPhotos, removePhoto } from './photos.js';
+import { NATURE, PAINTINGS, VIEWS } from './pictures.js';
 
 const HOW_TO = '將拼圖塊拖到板上，\n放啱位就會自己黐實。';
 const DRAG_START = 8; // pixels a finger moves before a tap becomes a drag
@@ -85,6 +86,15 @@ function pictureButton(name, address, label, isMarked) {
   return button;
 }
 
+// A picture that comes with the game, with its name and its painter under it.
+function hang(name, words) {
+  const figure = document.createElement('figure');
+  const caption = document.createElement('figcaption');
+  caption.innerHTML = words.map((word) => `<span>${word}</span>`).join('');
+  figure.append(pictureButton(name, `pictures/${name}-small.jpg`, words.join('，'), false), caption);
+  return figure;
+}
+
 function addButton() {
   const label = document.createElement('label');
   label.className = 'picture add';
@@ -96,8 +106,9 @@ function addButton() {
 function drawAlbum() {
   if (!own.length) removing = false;
   const mine = own.map(([number, small], i) => pictureButton(number, small, `自己嘅相片 ${i + 1}`, removing));
-  const others = Object.keys(PICTURES).map((name) => pictureButton(name, `${name}.svg`, PICTURES[name], false));
-  refill($('pictures'), ...mine, ...(removing ? [] : [...others, addButton()]));
+  refill($('pictures'), ...mine, ...(removing ? [] : [addButton()]));
+  $('gallery').hidden = removing;
+  $('jumps').hidden = removing;
   $('ask').textContent = removing ? '刪除邊幅相？' : '揀一幅相';
   $('back').hidden = !puzzle || removing;
   $('remove').hidden = !own.length;
@@ -154,11 +165,14 @@ function askToRemove(number, address) {
 }
 
 async function choose(name) {
+  const waiting = setTimeout(() => $('album').classList.add('busy'), 300); // when it has to come from afar
   try {
     chooseLevel(name, await loadPicture(name));
   } catch (error) {
-    say({ title: '開唔到呢幅相', text: '請揀另一幅。', buttons: [['知道喇', () => {}]] });
+    say({ title: '開唔到呢幅相', text: typeof name === 'number' ? '請揀另一幅。' : '請駁返上網再試。', buttons: [['知道喇', () => {}]] });
   }
+  clearTimeout(waiting);
+  $('album').classList.remove('busy');
 }
 
 /* Drawing */
@@ -582,6 +596,17 @@ $('remove').addEventListener('click', () => {
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 window.addEventListener('pagehide', () => { if (running) store(); });
 window.addEventListener('resize', layOut);
+
+for (const [id, pictures] of [['views', VIEWS], ['nature', NATURE], ['paintings', PAINTINGS]]) {
+  refill($(id), ...Object.keys(pictures).map((name) => hang(name, pictures[name])));
+  const heading = $(id).previousElementSibling;
+  const jump = document.createElement('button');
+  jump.type = 'button';
+  jump.textContent = heading.textContent;
+  jump.addEventListener('click', () => heading.scrollIntoView({ behavior: 'smooth' }));
+  $('jumps').append(jump);
+}
+keepPictures().catch(() => {}); // no connection: at the next visit
 
 restore().then((isUnfinished) => {
   showAlbum();

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { KNOB, LEVELS, finishesLine, gridOf, isValidPuzzle, makePuzzle, piecesIn, sidesOf, take, trace } from '../jigsaw/logic.js';
+import { NATURE, PAINTINGS, VIEWS } from '../jigsaw/pictures.js';
 
 const LEVEL_KEYS = Object.keys(LEVELS);
 const shapes = LEVEL_KEYS.flatMap((level) => [false, true].map((isTall) => ({ level, isTall })));
@@ -100,4 +102,28 @@ test('damaged saved games are refused', () => {
     { loose: [1, 1] }, { loose: [20] }, { loose: [0.5] }, { loose: null }, { isTall: false },
   ]) assert.ok(!isValidPuzzle({ ...puzzle, ...damage }), JSON.stringify(damage));
   assert.ok(!isValidPuzzle(null));
+});
+
+// The width and height written in a JPEG file.
+function sizeOf(file) {
+  const bytes = readFileSync(new URL(`../jigsaw/pictures/${file}`, import.meta.url));
+  let at = 2;
+  while (![0xc0, 0xc2].includes(bytes[at + 1])) at += 2 + bytes.readUInt16BE(at + 2);
+  return [bytes.readUInt16BE(at + 7), bytes.readUInt16BE(at + 5)];
+}
+
+test('every picture has a large and a small file, a name and its credit', () => {
+  const pictures = { ...VIEWS, ...NATURE, ...PAINTINGS };
+  const names = Object.keys(pictures);
+  assert.equal(names.length, [VIEWS, NATURE, PAINTINGS].reduce((sum, group) => sum + Object.keys(group).length, 0));
+  assert.deepEqual(readdirSync(new URL('../jigsaw/pictures/', import.meta.url)).sort(), names.flatMap((name) => [`${name}-small.jpg`, `${name}.jpg`]).sort());
+  assert.equal(new Set(Object.values(pictures).map(([title]) => title)).size, names.length);
+  for (const words of Object.values(PAINTINGS)) assert.equal(words.length, 2, `${words}`);
+  const credits = readFileSync(new URL('../CREDITS.md', import.meta.url), 'utf8');
+  for (const name of names) {
+    assert.ok(credits.includes(`| ${pictures[name][0]} | \`${name}\` |`), `${name} has no credit`);
+    const [width, height] = sizeOf(`${name}.jpg`);
+    assert.deepEqual([width, height].sort((a, b) => b - a), [1600, 1200], name);
+    assert.deepEqual(sizeOf(`${name}-small.jpg`), [width / 4, height / 4], name);
+  }
 });

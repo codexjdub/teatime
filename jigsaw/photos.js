@@ -1,9 +1,10 @@
 // The pictures to choose from: those that come with the game, and the player's own photos, which
 // are kept on this device and never leave it.
 
-// Drawn for the game; each is a file in this folder.
-export const PICTURES = { harbour: '維港', dimsum: '點心', moon: '中秋', pond: '金魚' };
+import { NATURE, PAINTINGS, VIEWS } from './pictures.js';
 
+const PICTURES = [VIEWS, NATURE, PAINTINGS].flatMap((group) => Object.keys(group));
+const fileOf = (name) => `pictures/${name}.jpg`;
 const LONGEST = 1600; // pixels along the longer side, enough for a whole iPad
 const SMALL = 480;
 
@@ -110,10 +111,21 @@ export async function ownPhotos() {
   }
 }
 
-// Loads a picture by its name in PICTURES, or a photo by its number.
+// Loads a picture that comes with the game by its name, or a photo by its number.
 export async function loadPicture(name) {
-  if (PICTURES[name]) return loadImage(`${name}.svg`);
+  if (PICTURES.includes(name)) return loadImage(fileOf(name));
   const photo = await use('readonly', (photos) => photos.get(name));
   if (!photo) throw new Error('This photo is gone');
   return loadImage(photo);
+}
+
+// Fetches the pictures that have never been opened, one after another, so that sw.js keeps them
+// for playing without a connection. They are too large to be fetched before the first game.
+export async function keepPictures() {
+  if (!('serviceWorker' in navigator)) return;
+  await navigator.serviceWorker.ready;
+  if (!navigator.serviceWorker.controller) return; // the next visit
+  for (const name of PICTURES) {
+    if (!(await caches.match(new URL(fileOf(name), location)))) await fetch(fileOf(name));
+  }
 }

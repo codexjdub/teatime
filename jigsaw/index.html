@@ -26,10 +26,20 @@
     </header>
     <main class="paper" id="album">
       <h2 id="ask">揀一幅相</h2>
-      <p id="about">自己嘅相片只會留喺呢部機</p>
       <button class="wide" id="back" type="button" hidden>繼續上一局</button>
+      <div id="jumps"></div>
+      <h3>自己嘅相片</h3>
       <div class="pictures" id="pictures"></div>
+      <p id="about">自己嘅相片只會留喺呢部機</p>
       <button class="wide" id="remove" type="button" hidden>刪除相片</button>
+      <div id="gallery">
+        <h3>風景</h3>
+        <div class="pictures" id="views"></div>
+        <h3>花鳥魚蟲</h3>
+        <div class="pictures" id="nature"></div>
+        <h3>名畫</h3>
+        <div class="pictures" id="paintings"></div>
+      </div>
     </main>
     <main class="paper" id="play" hidden>
       <div class="area"><canvas id="board" role="img"></canvas></div>
