@@ -11,7 +11,9 @@
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <meta name="apple-mobile-web-app-title" content="歎吓茶">
   <link rel="stylesheet" href="shared/style.css">
+  <link rel="stylesheet" href="shared/kai.css">
   <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="festivals/packets.css">
 </head>
 <body>
   <main id="app">
@@ -19,6 +21,10 @@
       <h1>歎吓茶</h1>
       <p class="greeting" id="greeting">今天玩甚麼？</p>
     </header>
+    <button class="lucky" id="packets" type="button" hidden>
+      <img src="festivals/packet.svg" alt="">
+      <span><b id="packets-title"></b><span id="packets-about"></span></span>
+    </button>
     <nav>
       <a class="game" href="blocks/">
         <img class="art" src="blocks/art.svg" alt="">

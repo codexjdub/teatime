@@ -11,7 +11,7 @@ Small, unhurried browser games in Traditional Chinese, made for tablets and phon
 | 廣東俗語 | `sayings/` | Cantonese sayings, ten to a round. Choose the second half of a saying, or the characters missing from it; every answer is explained. A button reads the saying aloud in the device's own Cantonese voice. Four levels, from sayings nearly everybody knows to rare ones, and the hardest gives only one try. Sayings used lately rest for a while. A good round at the hardest level ends with the same show. The same sounds. |
 | 相片拼圖 | `jigsaw/` | A jigsaw of the player's own photos, or of 63 pictures of landscapes, flowers, animals and famous paintings, all free of copyright. Drag the pieces from a tray; near the right place they click in, and they never need turning. Four levels, from 20 to 108 pieces, and the two easier ones show the picture faintly on the board. A button shows the whole picture at any time, but only three times at the hardest level. A puzzle may take many sittings: each picture keeps its own unfinished one. Photos are kept only on the device and never sent anywhere. The finished picture fills the screen, to look at closely with a tap or two fingers. The hardest level ends with the same show, with a dragon made of the picture. The same sounds. |
 
-A gold button on the home page opens 我的成績, `scores/`: the best score and the fastest times, a cup for every level that was finished, and how many games were finished. The home page greets the player by the highest level finished in any puzzle game, and a red notice announces every new one. On eight festivals the home page has a greeting and a sky of its own, and so it has on the player's birthday, with a card. To set the birthday, hold the version number on the home page for two seconds; it is kept only on that device.
+A gold button on the home page opens 我的成績, `scores/`: the best score and the fastest times, a cup for every level that was finished, and how many games were finished. The home page greets the player by the highest level finished in any puzzle game, and a red notice announces every new one. On eight festivals the home page has a greeting and a sky of its own, and so it has on the player's birthday, with a card. For the first fifteen days of the Chinese New Year it also has a red packet for each day, with a wish inside; those that were missed wait until the fifteenth. To set the birthday, hold the version number on the home page for two seconds; it is kept only on that device.
 
 ## Running it
 
@@ -33,6 +33,7 @@ npm test
 - `scores/`: the page of scores
 - `greeting.js`: the greeting and the sky, for the festival or the time of day
 - `festivals/`: the festivals, their dates up to 2060, the birthday, and the pictures in their skies
+- `festivals/packets.js`: the wishes in the red packets, and which are open; `festivals/opening.js` and `festivals/packets.css` show one being opened
 - `shared/`: the look, messages, saving and offline support used by every game
 - `blocks/logic.js`, `numbers/logic.js`, `sudoku/logic.js`, `idioms/logic.js`, `sayings/logic.js`, `jigsaw/logic.js`: the rules, and the puzzle makers
 - `blocks/game.js`, `sudoku/game.js`, `sayings/game.js`, `jigsaw/game.js`: drawing, touch and buttons
@@ -43,7 +44,7 @@ npm test
 - `idioms/list.js`: the idioms and their meanings
 - `idioms/others.js`: about 5,600 other real idioms, which the game accepts but never asks for; made by `tools/others.mjs`
 - `sayings/list.js`: the Cantonese sayings, their meanings and pictures
-- `fonts/`, `shared/kai.css`: the brush font, cut down to the characters in both lists, and its licence
+- `fonts/`, `shared/kai.css`: the brush font, cut down to the characters in both lists and the wishes, and its licence
 - `shared/records.js`: the best score, the fastest times and the number of finished games, kept on the device
 - `shared/levels.js`: the names of the levels
 - `shared/version.js`: the version shown on the home page and in messages; change it with every update

@@ -1,6 +1,9 @@
-// The home page: the greeting, the birthday card, and the hidden way to set the birthday.
+// The home page: the greeting, the red packets of the New Year, the birthday card, and the hidden
+// way to set the birthday.
 
 import { birthday, isCardDue, keepBirthday, thank } from './festivals/birthday.js';
+import { showPacket, showWishes } from './festivals/opening.js';
+import { WISHES, dayName, keepOpened, packetsOn } from './festivals/packets.js';
 import { greetingAt } from './greeting.js';
 import { isOpen, say } from './shared/dialog.js';
 import { LEVEL_NAMES } from './shared/levels.js';
@@ -11,7 +14,7 @@ const HOLD_MS = 2000;
 
 const $ = (id) => document.getElementById(id);
 
-// For a moment nothing can be pressed, so that tapping twice on the card does not open a game.
+// For a moment nothing can be pressed, so that tapping twice on a card does not open a game.
 function rest() {
   $('app').inert = true;
   setTimeout(() => { $('app').inert = isOpen(); }, 400);
@@ -31,6 +34,7 @@ function greet() {
   } else {
     $('greeting').textContent = `${words}！${ask}`;
   }
+  drawPackets(now);
   if (isCardDue(now) && !isOpen()) {
     say({
       title: '生日快樂',
@@ -40,6 +44,49 @@ function greet() {
       look: 'news birthday',
     });
   }
+}
+
+/* The red packets */
+
+function drawPackets(now) {
+  const packets = packetsOn(now);
+  $('packets').hidden = !packets;
+  if (!packets) return;
+  const { today, waiting } = packets;
+  const isDone = waiting.length === 0;
+  const several = waiting.length > 1;
+  $('packets').classList.toggle('opened', isDone);
+  $('packets-title').textContent = isDone ? WISHES[today - 1][0] : several ? `有 ${waiting.length} 封利是等你開` : '今日嘅利是';
+  $('packets-about').textContent = isDone
+    ? (today === WISHES.length ? '十五封利是，全部開晒！' : '聽日再嚟開下一封')
+    : several ? '撳一下打開' : `${dayName(today)}，撳一下打開`;
+  if (document.fonts) document.fonts.load('30px Kai', WISHES[today - 1][0]).catch(() => {}); // ready before the first wish
+}
+
+// Opens the oldest packet that waits. When all are open it shows today's again, or every wish on
+// the last day.
+function openPacket() {
+  const now = new Date();
+  const thanked = () => {
+    greet();
+    rest();
+  };
+  const packets = packetsOn(now);
+  if (!packets) { // the page stayed open until it was over
+    greet();
+    return;
+  }
+  const showAll = () => showWishes([['多謝！', thanked]]);
+  const { today, waiting: [day] } = packets;
+  if (!day && today === WISHES.length) {
+    showAll();
+    return;
+  }
+  if (day) keepOpened(now, day);
+  const { isOpened, waiting } = packetsOn(now);
+  const isLast = waiting.length === 0;
+  const buttons = isLast ? [['多謝！', today === WISHES.length ? showAll : thanked]] : [['開下一封', openPacket], ['返回主頁', thanked]];
+  showPacket(day || today, isOpened, buttons);
 }
 
 /* Setting the birthday */
@@ -90,6 +137,7 @@ function listenForHold(element, action) {
 
 $('version').textContent = VERSION;
 listenForHold($('version'), askBirthday);
+$('packets').addEventListener('click', openPacket);
 greet();
 document.addEventListener('visibilitychange', greet); // the page may stay open all day
 window.addEventListener('pageshow', greet); // back from a game, perhaps with a higher rank

@@ -53,6 +53,12 @@ function secondSundayInMay(year) {
   return dayOf(year, 5, 8 + (7 - weekday) % 7);
 }
 
+// The day of the New Year, from 1 on 初一 to 15 on 十五, or 0 at any other time.
+export function newYearDayOn(date) {
+  const day = dayOf(date.getFullYear(), date.getMonth() + 1, date.getDate()) - lunar(date.getFullYear(), NEW_YEAR) + 1;
+  return day >= 1 && day <= 15 ? day : 0;
+}
+
 // `first` gives the first day, and `days` how many there are if it is more than one. A greeting
 // that is long already has `isLong`, and goes without the question after it.
 const FESTIVALS = [
