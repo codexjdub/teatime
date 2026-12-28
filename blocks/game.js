@@ -16,7 +16,7 @@ const SPEEDS = {
 };
 const OVER_MS = 700; // before the message at the end of a game
 const THUMB = 118; // from the edge of the screen to where a thumb rests, about 22 mm
-const HOW_TO = '推搖桿，或左右拖：移動\n撳一下，或撳「轉」：轉方向\n向下掃，或撳「落地」：落到底';
+const HOW_TO = '推搖桿，或左右拖：移動\n搖桿推向下：跌快啲\n撳一下，或撳「轉」：轉方向\n向下掃，或撳「落地」：落到底';
 
 const $ = (id) => document.getElementById(id);
 const play = $('play');
@@ -213,7 +213,7 @@ function begin(fresh) {
   toBeat = best('blocks');
   fallen = rested = 0;
   finger = null;
-  letGo();
+  stick.letGo();
   cleared = game.lines;
   if (fresh) effects.stop();
   running = true;
@@ -225,6 +225,7 @@ function begin(fresh) {
 function afterLanding() {
   fallen = rested = 0;
   finger = null; // a new piece needs a new touch
+  stick.newPiece();
   store();
   draw();
   if (game.lines > cleared) playSound('lines', game.lines - cleared);
@@ -367,7 +368,7 @@ pads.forEach((button) => {
   button.addEventListener('click', (event) => { if (event.detail === 0) act(action); });
 });
 
-const letGo = makeStick($('reach'), $('stick'), act);
+const stick = makeStick($('reach'), $('stick'), act);
 
 const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'turn', ArrowDown: 'lower', ' ': 'drop' };
 document.addEventListener('keydown', (event) => {

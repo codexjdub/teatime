@@ -38,11 +38,21 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
+/* One finger scrolls; two do not zoom (see steady.js). What scrolls by itself needs this again. */
+html,
+.overlay {
+  touch-action: pan-x pan-y;
+}
+
+.zoomed,
+.zoomed * {
+  touch-action: auto !important;
+}
+
 button,
 a {
   color: inherit;
   font: inherit;
-  touch-action: manipulation;
 }
 
 button {
@@ -86,6 +96,7 @@ button {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  touch-action: none;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   -webkit-touch-callout: none;
   -webkit-user-select: none;

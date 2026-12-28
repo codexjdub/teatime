@@ -52,6 +52,7 @@ npm test
 - `shared/records.js`: the best score, the fastest times and the number of finished games, kept on the device
 - `shared/levels.js`: the names of the levels
 - `shared/version.js`: the version shown on the home page and in messages; change it with every update, and then run `node tools/seal.mjs`
+- `shared/steady.js`: keeps two fingers from zooming the page
 - `blocks/stick.js`: the joystick, which comes to wherever the thumb touches
 - `blocks/effects.js`: the gold shine when rows clear, and the sparkles for four at once
 - `blocks/sounds.js`: the sound effects and music, made without any sound files

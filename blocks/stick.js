@@ -1,7 +1,9 @@
 // The joystick. Pushed aside, it moves the piece one step, and then goes on, faster the further it
-// is pushed. The thumb need not find it: wherever in `zone` it touches, the stick comes to it.
+// is pushed; pushed down, it lowers the piece in the same way. The thumb need not find it: wherever
+// in `zone` it touches, the stick comes to it.
 
-const REST = 12; // pixels a thumb may wander without moving anything
+const REST = 12; // pixels a thumb may wander aside without moving anything
+const REST_DOWN = 18; // and down
 const REACH = 46; // the furthest push that counts
 const HOLD_MS = 240; // before the second step
 const SLOWEST_MS = 230; // from one step to the next
@@ -9,42 +11,52 @@ const FASTEST_MS = 75;
 
 const within = (value, low, high) => Math.max(low, Math.min(value, high));
 
-// Calls step('left') or step('right'). Gives a function that lets go of the stick.
+// Calls step('left'), step('right') or step('lower').
 export function makeStick(zone, stick, step) {
   const knob = stick.querySelector('.knob');
-  let thumb = null; // the touch being followed, and where on the screen it does not push: { id, from }
+  let thumb = null; // the touch being followed, and where on the screen it does not push: { id, x, y }
   let way = '';
   let far = 0; // from 0 to 1
   let timer = 0;
 
   function goOn() {
-    step(way);
     timer = setTimeout(goOn, SLOWEST_MS + (FASTEST_MS - SLOWEST_MS) * far);
+    step(way);
   }
 
-  function push(across) {
+  // A thumb that pushes aside easily slips down a little, so a push down must be a clear one.
+  function wayOf(across, down) {
+    if (down >= REST_DOWN && down > Math.abs(across) * (way === 'lower' ? 1 : 1.5)) return 'lower';
+    if (Math.abs(across) < REST) return '';
+    return across < 0 ? 'left' : 'right';
+  }
+
+  function push(across, down) {
     const before = way;
-    const strength = Math.abs(across);
-    way = strength < REST ? '' : across < 0 ? 'left' : 'right';
-    far = within((strength - REST) / (REACH - REST), 0, 1);
-    const room = (stick.offsetWidth - knob.offsetWidth) / 2 - 3;
-    knob.style.transform = `translateX(${(within(across, -REACH, REACH) / REACH) * room}px)`;
+    way = wayOf(across, down);
+    const isDown = way === 'lower';
+    far = isDown ? (down - REST_DOWN) / (REACH - REST_DOWN) : within((Math.abs(across) - REST) / (REACH - REST), 0, 1);
+    const room = (size) => (size - knob.offsetWidth) / 2 - 3;
+    const right = isDown ? 0 : (across / REACH) * room(stick.offsetWidth);
+    const below = isDown ? (down / REACH) * room(stick.offsetHeight) : 0;
+    knob.style.transform = `translate(${right}px, ${below}px)`;
     if (way === before) return;
     clearTimeout(timer);
     if (!way) return;
-    step(way);
     timer = setTimeout(goOn, HOLD_MS);
+    step(way);
   }
 
-  function follow(x) {
+  function follow({ clientX: x, clientY: y }) {
     // A thumb that goes too far takes the middle along, so that the way back is always short.
-    thumb.from = within(thumb.from, x - REACH, x + REACH);
-    push(x - thumb.from);
+    thumb.x = within(thumb.x, x - REACH, x + REACH);
+    thumb.y = Math.max(thumb.y, y - REACH);
+    push(x - thumb.x, y - thumb.y);
   }
 
   function letGo() {
     thumb = null;
-    push(0);
+    push(0, 0);
     stick.style.transform = '';
     stick.classList.remove('held');
   }
@@ -63,13 +75,13 @@ export function makeStick(zone, stick, step) {
       stick.style.transform = `translate(${right}px, ${below}px)`;
     }
     // On an arrow it pushes at once, like a button.
-    const isOnArrow = isOnStick && Math.abs(across) > knob.offsetWidth / 2;
-    thumb = { id: event.pointerId, from: isOnArrow ? left + width / 2 : x };
+    const isOnArrow = isOnStick && Math.max(Math.abs(across), down) > knob.offsetWidth / 2;
+    thumb = isOnArrow ? { id: event.pointerId, x: x - across, y: y - down } : { id: event.pointerId, x, y };
     zone.setPointerCapture(event.pointerId);
     stick.classList.add('held');
-    follow(x);
+    follow(event);
   });
-  zone.addEventListener('pointermove', (event) => { if (thumb && thumb.id === event.pointerId) follow(event.clientX); });
+  zone.addEventListener('pointermove', (event) => { if (thumb && thumb.id === event.pointerId) follow(event); });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((name) => zone.addEventListener(name, (event) => {
     if (thumb && thumb.id === event.pointerId) letGo();
   }));
@@ -79,5 +91,9 @@ export function makeStick(zone, stick, step) {
   stick.querySelectorAll('button').forEach((button) => {
     button.addEventListener('click', (event) => { if (event.detail === 0) step(button.dataset.action); });
   });
-  return letGo;
+  return {
+    letGo,
+    // A new piece must not rush down as well: that needs a new push.
+    newPiece() { if (way === 'lower') clearTimeout(timer); },
+  };
 }

@@ -2,7 +2,7 @@
 <html lang="zh-Hant-HK">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>俄羅斯方塊 · 歎吓茶</title>
   <meta name="description" content="排滿一行就會消失">
   <meta name="theme-color" content="#dcd9e6">
@@ -36,6 +36,7 @@
         <div id="stick">
           <button type="button" data-action="left" aria-label="左"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8l8 8"/></svg></button>
           <button type="button" data-action="right" aria-label="右"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8l-8 8"/></svg></button>
+          <button type="button" data-action="lower" aria-label="向下"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l8 8l8 -8"/></svg></button>
           <span class="knob"></span>
         </div>
       </div>
@@ -45,6 +46,7 @@
     </main>
   </div>
   <script type="module" src="game.js"></script>
+  <script type="module" src="../shared/steady.js"></script>
   <script type="module" src="../shared/offline.js"></script>
 </body>
 </html>

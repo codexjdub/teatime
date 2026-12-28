@@ -7,7 +7,6 @@
   background: #17133f linear-gradient(#17133f, #2e2360 55%, #6b3a6b);
   color: #fff;
   overflow: hidden;
-  touch-action: manipulation;
   text-align: center;
 }
 

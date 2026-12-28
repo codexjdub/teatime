@@ -26,6 +26,14 @@ test('every file of the games is kept for offline play', () => {
   for (const file of ['home.css', 'home.js', 'greeting.js', 'begun.js', ...files]) assert.ok(FILES.includes(file.replace('index.html', '')), `${file} is missing from sw.js`);
 });
 
+test('two fingers do not zoom any page', () => {
+  for (const file of ['index.html', ...readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory() && existsSync(new URL(`${entry.name}/index.html`, root))).map(({ name }) => `${name}/index.html`)]) {
+    const page = readFileSync(new URL(file, root), 'utf8');
+    assert.match(page, /name="viewport"[^>]*maximum-scale=1, user-scalable=no/, file);
+    assert.match(page, /src="(\.\.\/)?shared\/steady\.js"/, file);
+  }
+});
+
 test('the greeting suits the time of day', () => {
   const words = [...Array(24).keys()].map((hour) => greetingAt(new Date(2027, 2, 10, hour, 30)).words);
   assert.deepEqual([0, 4, 5, 11, 12, 17, 18, 23].map((hour) => words[hour]), ['晚安', '晚安', '早晨', '早晨', '午安', '午安', '晚安', '晚安']);

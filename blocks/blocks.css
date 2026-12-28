@@ -145,8 +145,23 @@
   touch-action: none;
 }
 
-#stick button + button {
+#stick [data-action="right"] {
   justify-content: flex-end;
+}
+
+#stick [data-action="lower"] {
+  position: absolute;
+  bottom: 0;
+  left: 25%;
+  justify-content: center;
+  width: 50%;
+  height: 24%;
+  padding: 0;
+}
+
+#stick [data-action="lower"] .icon {
+  width: calc(var(--size) * 0.2);
+  height: calc(var(--size) * 0.2);
 }
 
 .knob {
