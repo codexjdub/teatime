@@ -81,9 +81,9 @@ function present({ plain, festive, results, rank, show, elements, again, next = 
 
 // For a puzzle that is solved: keeps the time, and tells about it. `record` is the name the
 // fastest time is kept under, and `level` is the level's name; the rest is as above.
-export function finish({ record, level, seconds, isExpert, title = '全部答對了！', picture = null, ...rest }) {
+export function finish({ record, level, seconds, isExpert, title = '全部答啱喇！', picture = null, ...rest }) {
   const { before, beaten, rank } = keepResult(record, seconds, true);
-  const time = `用時 ${timeText(seconds)}`;
+  const time = `用咗 ${timeText(seconds)}`;
   conclude({
     plain: { title, text: `${level}，${time}`, picture },
     festive: isExpert ? { title: TRIUMPH, text: time, picture } : null,

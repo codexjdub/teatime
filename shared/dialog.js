@@ -92,9 +92,9 @@ export function saySoon(message) {
 // Asks before a new game takes the place of one that has been begun.
 export function askToGiveUp(goOn, begin) {
   saySoon({
-    title: '放棄這一局？',
-    text: '開始新局後，\n現在這一局就不能繼續。',
-    buttons: [['繼續這一局', goOn], ['開始新局', begin]],
+    title: '唔玩呢局喇？',
+    text: '開咗新一局，\n呢局就唔可以再玩。',
+    buttons: [['繼續呢局', goOn], ['開新一局', begin]],
   });
 }
 

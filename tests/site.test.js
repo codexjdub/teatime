@@ -14,18 +14,24 @@ test('the version is only a number', () => {
   assert.match(VERSION, /^v\d+$/);
 });
 
+const worker = readFileSync(new URL('sw.js', root), 'utf8');
+
+test('a new version is fetched as a whole', () => {
+  assert.equal(worker.match(/const VERSION = '(.*?)'/)[1], VERSION);
+});
+
 test('every file of the games is kept for offline play', () => {
-  const list = readFileSync(new URL('sw.js', root), 'utf8').match(/const FILES = \[(.*?)\]/s)[1];
+  const list = worker.match(/const FILES = \[(.*?)\]/s)[1];
   const kept = [...list.matchAll(/'(.*?)'/g)].map(([, file]) => file);
   const files = ['shared', 'festivals', 'blocks', 'numbers', 'sudoku', 'idioms', 'sayings', 'riddles', 'jigsaw', 'jigsaw/pictures', 'scores'].flatMap((folder) => readdirSync(new URL(folder, root), { withFileTypes: true })
     .filter((entry) => entry.isFile() && (folder !== 'jigsaw/pictures' || entry.name.endsWith('-small.jpg')))
     .map(({ name }) => `${folder}/${name}`));
-  for (const file of ['home.css', 'home.js', 'greeting.js', ...files]) assert.ok(kept.includes(file.replace('index.html', '')), `${file} is missing from sw.js`);
+  for (const file of ['home.css', 'home.js', 'greeting.js', 'begun.js', ...files]) assert.ok(kept.includes(file.replace('index.html', '')), `${file} is missing from sw.js`);
 });
 
 test('the greeting suits the time of day', () => {
   const words = [...Array(24).keys()].map((hour) => greetingAt(new Date(2027, 2, 10, hour, 30)).words);
-  assert.deepEqual([0, 4, 5, 11, 12, 17, 18, 23].map((hour) => words[hour]), ['晚上好', '晚上好', '早晨', '早晨', '午安', '午安', '晚上好', '晚上好']);
+  assert.deepEqual([0, 4, 5, 11, 12, 17, 18, 23].map((hour) => words[hour]), ['晚安', '晚安', '早晨', '早晨', '午安', '午安', '晚安', '晚安']);
 });
 
 // The first of several days, and the only one of the others, as month/day.
@@ -63,7 +69,7 @@ test('no festival is missing or hides another, as long as the table lasts', () =
 test('a festival greets all day, with its own sky', () => {
   const css = readFileSync(new URL('home.css', root), 'utf8');
   assert.deepEqual([0, 9, 23].map((hour) => greetingAt(new Date(2027, 1, 6, hour, 59)).words), ['身體健康', '身體健康', '身體健康']);
-  assert.equal(greetingAt(new Date(2027, 1, 5, 23, 59)).words, '晚上好');
+  assert.equal(greetingAt(new Date(2027, 1, 5, 23, 59)).words, '晚安');
   for (const sky of Object.keys(festivalsIn(2027))) {
     assert.ok(css.includes(`.sky[data-sky="${sky}"]::before`), `${sky} has no colours`);
     for (const side of ['left', 'right']) assert.ok(existsSync(new URL(`festivals/${sky}-${side}.svg`, root)), `${sky} has no picture on the ${side}`);

@@ -22,11 +22,11 @@ start({
   makePuzzle: nextPuzzle,
   isValidPuzzle,
   isRight,
-  howTo: '把下面的字放進空格，\n令每個成語都正確。\n拖過去或點選都可以。',
+  howTo: '將下面嘅字擺入空格，\n令每個成語都啱。\n拖過去得，撳一撳都得。',
   honour: '成語大師',
   record: (level, puzzle) => (puzzle && puzzle.edition !== EDITION ? `idioms-${level}` : `idioms${EDITION}-${level}`),
   explain(characters) {
     name.textContent = characters ? characters.join('') : '';
-    meaning.textContent = characters ? IDIOMS[name.textContent] || '這也是一個成語' : '完成一個成語，這裏就會解釋';
+    meaning.textContent = characters ? IDIOMS[name.textContent] || '呢個都係成語' : '砌好一個成語，呢度就會解釋';
   },
 });

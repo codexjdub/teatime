@@ -5,7 +5,7 @@ import { shuffled } from '../shared/shuffle.js';
 import { playMove, playSound } from '../shared/sounds.js';
 import { load, save } from '../shared/storage.js';
 import { EDITION, KNOB, LEVELS, finishesLine, gridOf, makePuzzle, piecesIn, placedIn, sidesOf, take, trace } from './logic.js';
-import { addPhoto, isTall, keepPictures, loadFine, loadPicture, ownPhotos, removePhoto } from './photos.js';
+import { addPhoto, inTime, isTall, keepPictures, loadFine, loadPicture, ownPhotos, removePhoto } from './photos.js';
 import { NATURE, PAINTINGS, VIEWS } from './pictures.js';
 import { seal, sealOf, unseal } from './seals.js';
 import { adopt, begunWith, forget, keep, unfinished } from './unfinished.js';
@@ -76,7 +76,7 @@ async function restore() {
   const [last] = unfinished();
   if (!last) return false;
   try {
-    const photo = await loadPicture(last.picture);
+    const photo = await inTime(loadPicture(last.picture));
     if (isTall(photo) !== last.puzzle.isTall) return false;
     takeUp(last, photo);
     return true;
@@ -174,6 +174,7 @@ function drawAlbum() {
   const done = all.filter(sealOf).length;
   $('count').hidden = !done || removing;
   $('count').textContent = done < all.length ? `已砌好 ${done} 幅，共 ${all.length} 幅` : `${done} 幅全部砌好喇！`;
+  $('album').classList.remove('drawing');
 }
 
 const showPlay = (isPlaying) => {
@@ -184,15 +185,15 @@ const showPlay = (isPlaying) => {
 async function showAlbum() {
   running = false;
   removing = false;
-  showPlay(false);
   own = await ownPhotos();
   drawAlbum();
+  showPlay(false);
 }
 
 async function addAll(files) {
   if (!files.length) return;
   const words = $('pictures').querySelector('.add span');
-  words.textContent = '請等等…';
+  words.textContent = '等一等…';
   $('pictures').querySelector('.add input').disabled = true;
   let failed = 0;
   for (const file of files) {
@@ -705,7 +706,7 @@ function chooseLevel(name, photo, tell = say) {
     return `${piecesIn(key)} 塊${fastest === null ? '' : `，最快 ${timeText(fastest)}`}`;
   };
   const buttons = names.map((key) => [LEVELS[key].name, () => (playing && placedIn(puzzle) > 0 ? askToRestart(key) : newPuzzle(key, name, photo)), about(key)]);
-  tell({ title: '選擇難度', text: playing ? '選擇後會開始新的一局。' : HOW_TO, buttons, ways: [playing ? ['繼續這一局', resume] : ['揀另一幅相', () => {}]], main: names.indexOf(level) });
+  tell({ title: '揀難度', text: playing ? '揀咗就會開新一局。' : HOW_TO, buttons, ways: [playing ? ['繼續呢局', resume] : ['揀另一幅相', () => {}]], main: names.indexOf(level) });
 }
 
 function pause() {

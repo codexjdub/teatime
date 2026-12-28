@@ -33,6 +33,11 @@
   text-align: left;
 }
 
+/* Until all of it is there, so that nothing moves under a finger. */
+#album.drawing > :not(h2) {
+  visibility: hidden;
+}
+
 /* While a large picture is on its way. */
 #album.busy {
   opacity: 0.5;

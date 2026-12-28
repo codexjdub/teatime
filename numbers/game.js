@@ -7,7 +7,7 @@ start({
   makePuzzle,
   isValidPuzzle,
   isRight: (sum, values) => isRight(sum.ops, values),
-  howTo: '把下面的數字放進空格，\n令每條算式都正確。\n可以拖過去，也可以點選。',
+  howTo: '將下面嘅數字擺入空格，\n令每條算式都啱。\n拖過去得，撳一撳都得。',
   honour: '數學大師',
   record: (level) => level,
 });

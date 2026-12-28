@@ -285,10 +285,10 @@ function chooseLevel() {
   const hasBegun = round && (at > 0 || answered || missed.length > 0 || placed.some((tile) => tile !== null));
   const buttons = names.map((name) => [LEVELS[name].name, () => (hasBegun ? askToGiveUp(draw, () => newRound(name)) : newRound(name)), highest(name)]);
   say({
-    title: '選擇難度',
-    text: round ? '選擇後會開始新的一局。' : `每局十個燈謎。\n${LEVELS.easy.name}、${LEVELS.medium.name}四揀一，\n${LEVELS.hard.name}、${LEVELS.expert.name}自己砌字。`,
+    title: '揀難度',
+    text: round ? '揀咗就會開新一局。' : `每局十個燈謎。\n${LEVELS.easy.name}、${LEVELS.medium.name}四揀一，\n${LEVELS.hard.name}、${LEVELS.expert.name}自己砌字。`,
     buttons,
-    ways: [...(round ? [['繼續這一局', draw]] : []), ['返回主頁', goHome]],
+    ways: [...(round ? [['繼續呢局', draw]] : []), ['返回主頁', goHome]],
     main: names.indexOf(level),
   });
 }
@@ -296,7 +296,7 @@ function chooseLevel() {
 function pause() {
   if (!round) return;
   stopReading();
-  say({ title: '暫停', text: `第 ${at + 1} 個，猜中 ${score} 個`, buttons: [['繼續', draw], ['開始新局', chooseLevel], ['返回主頁', goHome]] });
+  say({ title: '暫停', text: `第 ${at + 1} 個，猜中 ${score} 個`, buttons: [['繼續', draw], ['開新一局', chooseLevel], ['返回主頁', goHome]] });
 }
 
 $('next').addEventListener('click', next);
@@ -309,7 +309,7 @@ onVoices(drawReader);
 
 if (restore()) {
   draw();
-  say({ title: '繼續上一局？', text: `${LEVELS[level].name}，第 ${at + 1} 個`, buttons: [['繼續', draw], ['開始新局', chooseLevel], ['返回主頁', goHome]] });
+  say({ title: '繼續上一局？', text: `${LEVELS[level].name}，第 ${at + 1} 個`, buttons: [['繼續', draw], ['開新一局', chooseLevel], ['返回主頁', goHome]] });
 } else {
   $('level').textContent = LEVELS[level].name;
   fit();

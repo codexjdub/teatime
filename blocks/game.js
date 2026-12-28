@@ -16,7 +16,7 @@ const SPEEDS = {
 const HOLD_MS = 240; // before a held button starts repeating
 const REPEAT_MS = 75;
 const OVER_MS = 700; // before the message at the end of a game
-const HOW_TO = '左右拖，或按左、右：移動\n點一下，或按轉：轉方向\n向下掃，或按落地：直接落下';
+const HOW_TO = '左右拖，或撳「左」「右」：移動\n撳一下，或撳「轉」：轉方向\n向下掃，或撳「落地」：落到底';
 
 const $ = (id) => document.getElementById(id);
 const play = $('play');
@@ -157,7 +157,7 @@ function layOut() {
   $('tips').hidden = !wide || height < 560;
   pads.forEach((pad) => {
     pad.style.width = `${button}px`;
-    pad.style.height = `${wide ? button : 64}px`;
+    pad.style.height = `${wide ? Math.max(button, height > 600 ? 124 : 0) : 64}px`;
   });
   put($('board'), { left, top });
   boardPen = sizeCanvas($('board'), cell * COLUMNS, cell * ROWS);
@@ -200,8 +200,8 @@ function afterLanding() {
     const { before: old, beaten } = keepBest('blocks', game.score);
     // Wait a moment, as the player may still be tapping.
     setTimeout(say, OVER_MS, {
-      title: '這一局完了',
-      text: `分數 ${withCommas(game.score)}，消去 ${game.lines} 行`,
+      title: '呢局玩完喇',
+      text: `分數 ${withCommas(game.score)}，消咗 ${game.lines} 行`,
       best: old === null ? '' : `${beaten ? '舊紀錄' : '最高分'} ${withCommas(old)}`,
       record: beaten,
       buttons: [['再玩一局', () => begin(true)], ['返回主頁', goHome]],
@@ -247,7 +247,7 @@ function pause() {
   store();
   say({
     title: '暫停',
-    buttons: [['繼續', () => begin(false)], ['重新開始', beginAnew], ['返回主頁', goHome]],
+    buttons: [['繼續', () => begin(false)], ['開新一局', beginAnew], ['返回主頁', goHome]],
   });
 }
 
@@ -361,7 +361,7 @@ $('speeds').addEventListener('click', (event) => {
   chooseSpeed(button.dataset.speed);
   store();
 });
-const SOUND_NAMES = { music: '聲音：音樂和音效', effects: '聲音：只有音效', silent: '聲音：靜音' };
+const SOUND_NAMES = { music: '聲音：音樂同音效', effects: '聲音：只有音效', silent: '聲音：靜音' };
 
 function chooseSound(name) {
   setSoundMode(name);
@@ -386,7 +386,7 @@ chooseSound(saved.sound);
 chooseSpeed(SPEEDS[saved.speed] ? saved.speed : 'slow');
 if (isValidGame(saved.game)) {
   game = saved.game;
-  say({ title: '繼續上一局？', text: HOW_TO, buttons: [['繼續', () => begin(false)], ['開始新局', beginAnew], ['返回主頁', goHome]] });
+  say({ title: '繼續上一局？', text: HOW_TO, buttons: [['繼續', () => begin(false)], ['開新一局', beginAnew], ['返回主頁', goHome]] });
 } else {
   game = newGame();
   say({ title: '俄羅斯方塊', text: HOW_TO, buttons: [['開始', () => begin(false)], ['返回主頁', goHome]] });

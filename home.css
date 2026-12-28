@@ -211,6 +211,12 @@ nav {
   line-height: 1.4;
 }
 
+/* How far a game is that waits to be finished */
+.about.begun {
+  color: var(--best);
+  font-weight: 700;
+}
+
 /* The way to the scores, with the version in the corner */
 footer {
   position: relative;

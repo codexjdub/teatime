@@ -7,7 +7,7 @@ import { LEVELS, PEERS, UNITS, easiestSquare, isValidPuzzle, makePuzzle } from '
 
 const HINTS = 3;
 const MOST_UNDO = 200;
-const HOW_TO = '每橫行、直行和粗框，\n1 至 9 各出現一次。\n先點空格，再點數字。';
+const HOW_TO = '每橫行、直行同粗框，\n1 至 9 各出現一次。\n撳咗空格，再撳數字。';
 const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 const $ = (id) => document.getElementById(id);
@@ -116,7 +116,7 @@ function drawSquare(element, i, shown) {
   } else element.textContent = value || '';
   const place = `第${Math.floor(i / 9) + 1}行第${(i % 9) + 1}格`;
   let inside = value ? String(value) : '空格';
-  if (looks.wrong) inside += '，不對';
+  if (looks.wrong) inside += '，唔啱';
   if (isNote) inside = `筆記 ${DIGITS.filter((digit) => notes[i] & (1 << digit)).join(' ')}`;
   element.setAttribute('aria-label', `${place}，${inside}`);
 }
@@ -365,10 +365,10 @@ function chooseLevel() {
   const fastest = (name) => (best(`sudoku-${name}`) === null ? '' : `最快 ${timeText(best(`sudoku-${name}`))}`);
   const buttons = names.map((name) => [LEVELS[name].name, () => (hasBegun ? askToGiveUp(resume, () => newPuzzle(name)) : newPuzzle(name)), fastest(name)]);
   say({
-    title: '選擇難度',
-    text: isUnfinished ? '選擇後會開始新的一局。' : HOW_TO,
+    title: '揀難度',
+    text: isUnfinished ? '揀咗就會開新一局。' : HOW_TO,
     buttons,
-    ways: [...(isUnfinished ? [['繼續這一局', resume]] : []), ['返回主頁', goHome]],
+    ways: [...(isUnfinished ? [['繼續呢局', resume]] : []), ['返回主頁', goHome]],
     main: names.indexOf(level),
   });
 }
@@ -377,7 +377,7 @@ function pause() {
   if (!running) return;
   running = false;
   store();
-  say({ title: '暫停', text: timeText(seconds), buttons: [['繼續', resume], ['開始新局', chooseLevel], ['返回主頁', goHome]] });
+  say({ title: '暫停', text: timeText(seconds), buttons: [['繼續', resume], ['開新一局', chooseLevel], ['返回主頁', goHome]] });
 }
 
 setInterval(() => {
@@ -403,7 +403,7 @@ window.addEventListener('pagehide', () => { if (running) store(); });
 window.addEventListener('resize', layOut);
 
 if (restore()) {
-  say({ title: '繼續上一局？', text: `${LEVELS[level].name}，${timeText(seconds)}`, buttons: [['繼續', resume], ['開始新局', chooseLevel], ['返回主頁', goHome]] });
+  say({ title: '繼續上一局？', text: `${LEVELS[level].name}，${timeText(seconds)}`, buttons: [['繼續', resume], ['開新一局', chooseLevel], ['返回主頁', goHome]] });
 } else {
   puzzle = null;
   chooseLevel();

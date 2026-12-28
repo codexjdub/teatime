@@ -128,7 +128,7 @@ export function prepareSound() {
 // under it, and the four characters of `wish` hang on the lanterns. `onEnd` is called once, when the show is over or skipped; the lights go on behind
 // the closing message until `stop` is called.
 export function celebrate({
-  squares, points = 100, title = points === 100 ? '全部答對！' : '真係犀利！', honour,
+  squares, points = 100, title = points === 100 ? '全部答啱！' : '真係犀利！', honour,
   wish = points === 100 ? '恭喜全對' : '恭喜恭喜', isSilent, onEnd,
 }) {
   const stage = document.createElement('div');

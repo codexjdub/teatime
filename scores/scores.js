@@ -1,4 +1,4 @@
-// 我的成績: the best results of every game, with a cup for each level that was finished.
+// 我嘅成績: the best results of every game, with a cup for each level that was finished.
 
 import { LEVEL_NAMES } from '../shared/levels.js';
 import { PREFIXES, best, finished, timeText } from '../shared/records.js';

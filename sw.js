@@ -1,13 +1,19 @@
-// Keeps the games playable offline. The newest files are used when there is a
-// connection, and the saved copies when there is none or it is too slow.
+// Keeps the games on the device, so that they open at once, also without a connection. Every version
+// is fetched as a whole while the one before is still in use, so that files of two versions never
+// meet. shared/offline.js says when the new one takes over.
 
-const CACHE = 'teatime-v2';
-const SLOW_MS = 3000;
+const VERSION = 'v40'; // the same as in shared/version.js
+const CACHE = `teatime-${VERSION}`;
+// The pictures of the jigsaw stay from one version to the next, as a picture never changes under the
+// same name. (Until v39 everything was kept under this one name.)
+const PICTURES = 'teatime-v2';
+const FOLDER = 'jigsaw/pictures/';
 
-// Add the files of each new game here. The large pictures of the jigsaw are fetched by its own page.
+// Every file but the large pictures of the jigsaw, which its own page fetches.
 const FILES = [
   './',
   'home.css',
+  'begun.js',
   'greeting.js',
   'home.js',
   'festivals/birthday.js',
@@ -172,33 +178,45 @@ const FILES = [
   'fonts/kai.woff2',
 ];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()));
+async function keepFile(file) {
+  if (file.startsWith(FOLDER)) {
+    const pictures = await caches.open(PICTURES);
+    if (!(await pictures.match(file))) await pictures.add(file);
+    return;
+  }
+  // The version in the address gets the newest file past every copy kept on the way.
+  const response = await fetch(`${file}?${VERSION}`, { cache: 'no-cache' });
+  if (!response.ok) throw new Error(`${file} cannot be fetched`);
+  const headers = { 'Content-Type': response.headers.get('Content-Type') };
+  await (await caches.open(CACHE)).put(file, new Response(await response.blob(), { headers }));
+}
+
+self.addEventListener('install', (event) => event.waitUntil(Promise.all(FILES.map(keepFile))));
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'take over') self.skipWaiting();
 });
 
-self.addEventListener('activate', (event) => {
-  // Other projects share this web address, so only remove caches that belong to teatime.
-  event.waitUntil(
-    caches.keys()
-      .then((names) => Promise.all(names.filter((n) => n.startsWith('teatime-') && n !== CACHE).map((n) => caches.delete(n))))
-      .then(() => self.clients.claim()),
-  );
-});
+async function tidyUp() {
+  // Other projects share this web address, so only caches that belong to teatime go.
+  const old = (await caches.keys()).filter((name) => name.startsWith('teatime-') && name !== CACHE && name !== PICTURES);
+  await Promise.all(old.map((name) => caches.delete(name)));
+  const pictures = await caches.open(PICTURES);
+  const others = (await pictures.keys()).filter(({ url }) => !url.includes(FOLDER));
+  await Promise.all(others.map((request) => pictures.delete(request)));
+}
+
+self.addEventListener('activate', (event) => event.waitUntil(tidyUp().then(() => self.clients.claim())));
 
 async function respond(event) {
   const { request } = event;
-  const cache = await caches.open(CACHE);
-  // A picture never changes under the same name, so a kept one need not be asked for again.
-  const picture = request.url.includes('/jigsaw/pictures/') && await cache.match(request);
-  if (picture) return picture;
-  const network = fetch(request).then((response) => {
-    if (response.ok) event.waitUntil(cache.put(request, response.clone()));
-    return response;
-  });
+  const isPicture = request.url.includes(FOLDER);
+  const cache = await caches.open(isPicture ? PICTURES : CACHE);
   const saved = await cache.match(request, { ignoreSearch: true });
-  if (!saved) return network;
-  const slow = new Promise((resolve) => setTimeout(resolve, SLOW_MS, saved));
-  return Promise.race([network.catch(() => saved), slow]);
+  if (saved) return saved;
+  const response = await fetch(request);
+  if (isPicture && response.ok) event.waitUntil(cache.put(request, response.clone()));
+  return response;
 }
 
 self.addEventListener('fetch', (event) => {

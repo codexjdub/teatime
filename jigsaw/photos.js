@@ -8,6 +8,7 @@ const fileOf = (name) => `pictures/${name}.jpg`;
 const fineFileOf = (name) => `pictures/${name}-fine.jpg`;
 const LONGEST = 1600; // pixels along the longer side, enough for a whole iPad
 const SMALL = 480;
+const PATIENCE_MS = 3000;
 
 let database = null;
 
@@ -37,6 +38,12 @@ async function use(mode, work) {
     transaction.onerror = () => reject(transaction.error);
   });
 }
+
+// Gives up on something that hangs.
+export const inTime = (work) => Promise.race([
+  work,
+  new Promise((_, reject) => setTimeout(reject, PATIENCE_MS, new Error('This takes too long'))),
+]);
 
 export function loadImage(address) {
   return new Promise((resolve, reject) => {
@@ -96,7 +103,7 @@ export const removePhoto = (number) => use('readwrite', (photos, smalls) => {
 export async function ownPhotos() {
   try {
     const found = [];
-    await use('readonly', (photos, smalls) => {
+    await inTime(use('readonly', (photos, smalls) => {
       const request = smalls.openCursor(null, 'prev');
       request.onsuccess = () => {
         const cursor = request.result;
@@ -105,7 +112,7 @@ export async function ownPhotos() {
         cursor.continue();
       };
       return request;
-    });
+    }));
     return found;
   } catch (error) {
     return []; // private browsing: the other pictures are still there

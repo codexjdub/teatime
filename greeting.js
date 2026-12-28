@@ -4,7 +4,7 @@
 import { isBirthday } from './festivals/birthday.js';
 import { festivalOn } from './festivals/festivals.js';
 
-const ASK = '今天玩甚麼？';
+const ASK = '今日玩乜好？';
 
 export function greetingAt(date) {
   if (isBirthday(date)) return { sky: 'birthday', words: '生日快樂', ask: ASK };
@@ -13,5 +13,5 @@ export function greetingAt(date) {
   const hour = date.getHours();
   if (hour >= 5 && hour < 12) return { sky: 'morning', words: '早晨', ask: ASK };
   if (hour >= 12 && hour < 18) return { sky: 'afternoon', words: '午安', ask: ASK };
-  return { sky: 'evening', words: '晚上好', ask: ASK };
+  return { sky: 'evening', words: '晚安', ask: ASK };
 }

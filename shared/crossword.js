@@ -116,14 +116,28 @@ function layOut() {
   const loose = $('loose');
   const large = Math.min(window.innerWidth, window.innerHeight) >= 600;
   const many = tiles.length > (large ? 25 : 16);
-  const perRow = sideways ? (large ? (many ? 7 : 5) : (many ? 9 : 6)) : (large ? 10 : (many ? 9 : 8));
   document.body.classList.toggle('many', many);
   const gap = large ? 9 : (window.innerHeight < 420 ? 4 : 6);
-  const tile = Math.floor(Math.min((loose.clientWidth - 14 - gap * (perRow - 1)) / perRow, 60));
-  loose.style.setProperty('--per-row', perRow);
-  loose.style.setProperty('--tile', `${tile}px`);
+
+  // Sets the size of the loose tiles, and gives how large the smallest thing to read then is: a
+  // tile, or a square of the grid, which gets the room that is left.
+  const fit = (perRow) => {
+    const tile = Math.floor(Math.min((loose.clientWidth - 14 - gap * (perRow - 1)) / perRow, 60));
+    loose.style.setProperty('--per-row', perRow);
+    loose.style.setProperty('--tile', `${tile}px`);
+    const { clientWidth, clientHeight } = $('area');
+    cell = Math.floor(Math.min((clientWidth - 14) / puzzle.width, (clientHeight - 14) / puzzle.height, 64));
+    return Math.min(tile, cell);
+  };
+  if (sideways) fit(large ? (many ? 7 : 5) : (many ? 9 : 6));
+  else if (large) fit(10);
+  else { // an upright phone has the least room
+    const choices = many ? [7, 8, 9] : [7, 8];
+    const sizes = choices.map(fit);
+    fit(choices[sizes.indexOf(Math.max(...sizes))]);
+  }
+
   const { clientWidth: width, clientHeight: height } = $('area');
-  cell = Math.floor(Math.min((width - 14) / puzzle.width, (height - 14) / puzzle.height, 64));
   grid.style.setProperty('--cell', `${cell}px`);
   grid.style.left = `${Math.round((width - cell * puzzle.width) / 2)}px`;
   grid.style.top = `${Math.round((height - cell * puzzle.height) / 2)}px`;
@@ -418,10 +432,10 @@ function chooseLevel() {
   };
   const buttons = names.map((name) => [game.levels[name].name, () => (hasBegun ? askToGiveUp(resume, () => newPuzzle(name)) : newPuzzle(name)), fastest(name)]);
   say({
-    title: '選擇難度',
-    text: isUnfinished ? '選擇後會開始新的一局。' : game.howTo,
+    title: '揀難度',
+    text: isUnfinished ? '揀咗就會開新一局。' : game.howTo,
     buttons,
-    ways: [...(isUnfinished ? [['繼續這一局', resume]] : []), ['返回主頁', goHome]],
+    ways: [...(isUnfinished ? [['繼續呢局', resume]] : []), ['返回主頁', goHome]],
     main: names.indexOf(level),
   });
 }
@@ -430,7 +444,7 @@ function pause() {
   if (!running) return;
   running = false;
   store();
-  say({ title: '暫停', text: clockText(), buttons: [['繼續', resume], ['開始新局', chooseLevel], ['返回主頁', goHome]] });
+  say({ title: '暫停', text: clockText(), buttons: [['繼續', resume], ['開新一局', chooseLevel], ['返回主頁', goHome]] });
 }
 
 setInterval(() => {
@@ -461,7 +475,7 @@ export function start(chosen) {
   game = chosen;
   if (restore()) {
     show();
-    say({ title: '繼續上一局？', text: `${game.levels[level].name}，${clockText()}`, buttons: [['繼續', resume], ['開始新局', chooseLevel], ['返回主頁', goHome]] });
+    say({ title: '繼續上一局？', text: `${game.levels[level].name}，${clockText()}`, buttons: [['繼續', resume], ['開新一局', chooseLevel], ['返回主頁', goHome]] });
   } else {
     puzzle = null;
     $('level').textContent = game.levels[level].name;

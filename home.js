@@ -1,12 +1,14 @@
-// The home page: the greeting, the red packets of the New Year, the birthday card, and the hidden
-// way to set the birthday.
+// The home page: the greeting, the games that wait to be finished, the red packets of the New Year,
+// the birthday card, and the hidden way to set the birthday.
 
+import { begunLine } from './begun.js';
 import { birthday, isCardDue, keepBirthday, thank } from './festivals/birthday.js';
 import { showPacket, showWishes } from './festivals/opening.js';
 import { WISHES, dayName, keepOpened, packetsOn } from './festivals/packets.js';
 import { greetingAt } from './greeting.js';
 import { isOpen, say } from './shared/dialog.js';
 import { LEVEL_NAMES } from './shared/levels.js';
+import { renew } from './shared/offline.js';
 import { highest } from './shared/records.js';
 import { VERSION } from './shared/version.js';
 
@@ -35,6 +37,7 @@ function greet() {
     $('greeting').textContent = `${words}！${ask}`;
   }
   drawPackets(now);
+  drawBegun();
   if (isCardDue(now) && !isOpen()) {
     say({
       title: '生日快樂',
@@ -44,6 +47,19 @@ function greet() {
       look: 'news birthday',
     });
   }
+}
+
+/* The games that wait to be finished */
+
+const abouts = new Map([...document.querySelectorAll('.game')].map((link) => [link.getAttribute('href').slice(0, -1), link.querySelector('.about')]));
+const usual = new Map([...abouts].map(([game, about]) => [game, about.textContent]));
+
+function drawBegun() {
+  abouts.forEach((about, game) => {
+    const line = begunLine(game);
+    about.textContent = line || usual.get(game);
+    about.classList.toggle('begun', Boolean(line));
+  });
 }
 
 /* The red packets */
@@ -133,11 +149,16 @@ function listenForHold(element, action) {
   element.addEventListener('contextmenu', (event) => event.preventDefault()); // a long touch opens it on some devices
 }
 
-/* Starting */
+/* Starting and coming back */
+
+function comeBack() {
+  greet();
+  if (!document.hidden && !isOpen()) renew();
+}
 
 $('version').textContent = VERSION;
 listenForHold($('version'), askBirthday);
 $('packets').addEventListener('click', openPacket);
 greet();
-document.addEventListener('visibilitychange', greet); // the page may stay open all day
-window.addEventListener('pageshow', greet); // back from a game, perhaps with a higher rank
+document.addEventListener('visibilitychange', comeBack); // the page may stay open all day
+window.addEventListener('pageshow', comeBack); // back from a game, perhaps with a higher rank

@@ -298,6 +298,27 @@ button {
   .round { width: 48px; height: 48px; }
 }
 
+/* Messages are larger on a tablet, and largest where there is room for all four levels. */
+@media (min-width: 700px) and (min-height: 700px) {
+  .note { max-width: 500px; padding: 24px 30px 22px; border-radius: 26px; }
+  .note h2 { font-size: 34px; }
+  .note p,
+  .note .best { font-size: 24px; }
+  .note button { min-height: 64px; border-radius: 19px; font-size: 27px; }
+  .note button small { font-size: 21px; }
+  .note-ways button { min-height: 58px; font-size: 23px; }
+}
+
+@media (min-width: 700px) and (min-height: 780px) {
+  .note { max-width: 540px; padding: 34px 34px 30px; border-radius: 28px; }
+  .note h2 { font-size: 39px; }
+  .note p,
+  .note .best { font-size: 27px; }
+  .note button { min-height: 76px; margin-top: 15px; border-radius: 21px; font-size: 31px; }
+  .note button small { font-size: 23px; }
+  .note-ways button { min-height: 66px; font-size: 26px; }
+}
+
 @media (max-width: 359px) {
   .app h1 { font-size: 18px; }
   .note-ways button { font-size: 18px; }
