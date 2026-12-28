@@ -1,4 +1,4 @@
-import { goHome, isOpen, say } from '../shared/dialog.js';
+import { goHome, isOpen, say, saySoon } from '../shared/dialog.js';
 import { finish } from '../shared/finish.js';
 import { best, timeText } from '../shared/records.js';
 import { shuffled } from '../shared/shuffle.js';
@@ -640,7 +640,7 @@ function newPuzzle(chosen, name, photo) {
 
 // The level can be changed on the way, but not without a warning when there is something to lose.
 function askToRestart(chosen) {
-  say({
+  saySoon({
     title: '由頭砌過？',
     text: `而家砌好嘅 ${placedIn(puzzle)} 塊會冇咗。`,
     buttons: [['繼續砌', resume], ['由頭砌過', () => newPuzzle(chosen, picture, image)]],

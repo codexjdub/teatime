@@ -1,4 +1,4 @@
-import { goHome, isOpen, say } from '../shared/dialog.js';
+import { askToGiveUp, goHome, isOpen, say } from '../shared/dialog.js';
 import { best, keepBest } from '../shared/records.js';
 import { load, save } from '../shared/storage.js';
 import { COLUMNS, ROWS, SHAPES, drop, eachBlock, isResting, isValidGame, land, landingPiece, lower, move, newGame, turn } from './logic.js';
@@ -234,6 +234,12 @@ function act(name) {
   draw();
 }
 
+// Every piece that has landed gave some points.
+function beginAnew() {
+  if (game.score) askToGiveUp(() => begin(false), () => begin(true));
+  else begin(true);
+}
+
 function pause() {
   if (!running) return;
   running = false;
@@ -241,7 +247,7 @@ function pause() {
   store();
   say({
     title: '暫停',
-    buttons: [['繼續', () => begin(false)], ['重新開始', () => begin(true)], ['返回主頁', goHome]],
+    buttons: [['繼續', () => begin(false)], ['重新開始', beginAnew], ['返回主頁', goHome]],
   });
 }
 
@@ -380,7 +386,7 @@ chooseSound(saved.sound);
 chooseSpeed(SPEEDS[saved.speed] ? saved.speed : 'slow');
 if (isValidGame(saved.game)) {
   game = saved.game;
-  say({ title: '繼續上一局？', text: HOW_TO, buttons: [['繼續', () => begin(false)], ['開始新局', () => begin(true)], ['返回主頁', goHome]] });
+  say({ title: '繼續上一局？', text: HOW_TO, buttons: [['繼續', () => begin(false)], ['開始新局', beginAnew], ['返回主頁', goHome]] });
 } else {
   game = newGame();
   say({ title: '俄羅斯方塊', text: HOW_TO, buttons: [['開始', () => begin(false)], ['返回主頁', goHome]] });

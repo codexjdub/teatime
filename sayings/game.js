@@ -1,6 +1,6 @@
 // Playing 廣東俗語: choosing how a saying ends, or what is missing from it.
 
-import { goHome, say } from '../shared/dialog.js';
+import { askToGiveUp, goHome, say } from '../shared/dialog.js';
 import { conclude, keepResult } from '../shared/finish.js';
 import { TRIUMPH } from '../shared/levels.js';
 import { best } from '../shared/records.js';
@@ -187,7 +187,8 @@ function chooseLevel() {
     const count = best(`sayings-${name}`);
     return count === null ? '' : `最佳 ${count} 題`;
   };
-  const buttons = names.map((name) => [LEVELS[name].name, () => newRound(name), highest(name)]);
+  const hasBegun = round && (at > 0 || answered || missed.length > 0);
+  const buttons = names.map((name) => [LEVELS[name].name, () => (hasBegun ? askToGiveUp(draw, () => newRound(name)) : newRound(name)), highest(name)]);
   say({
     title: '選擇難度',
     text: round ? '選擇後會開始新的一局。' : `揀出啱嘅答案，每局十題。\n${LEVELS.expert.name}級每題只可以揀一次。`,

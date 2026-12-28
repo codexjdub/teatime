@@ -1,4 +1,4 @@
-import { goHome, isOpen, say } from '../shared/dialog.js';
+import { askToGiveUp, goHome, isOpen, say } from '../shared/dialog.js';
 import { finish } from '../shared/finish.js';
 import { best, timeText } from '../shared/records.js';
 import { playMove, playSound } from '../shared/sounds.js';
@@ -359,10 +359,11 @@ function newPuzzle(chosen) {
 
 function chooseLevel() {
   const isUnfinished = puzzle !== null && !isSolved();
+  const hasBegun = isUnfinished && (values.some(Boolean) || notes.some(Boolean));
   running = false;
   const names = Object.keys(LEVELS);
   const fastest = (name) => (best(`sudoku-${name}`) === null ? '' : `最快 ${timeText(best(`sudoku-${name}`))}`);
-  const buttons = names.map((name) => [LEVELS[name].name, () => newPuzzle(name), fastest(name)]);
+  const buttons = names.map((name) => [LEVELS[name].name, () => (hasBegun ? askToGiveUp(resume, () => newPuzzle(name)) : newPuzzle(name)), fastest(name)]);
   say({
     title: '選擇難度',
     text: isUnfinished ? '選擇後會開始新的一局。' : HOW_TO,

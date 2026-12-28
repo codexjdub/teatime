@@ -83,4 +83,19 @@ export function say({ title, text = '', buttons, ways = [], best = '', record = 
   note.focus({ preventScroll: true }); // it rises from below, and stars may stand outside the screen
 }
 
+// Shows a message a moment later, so that tapping twice does not press a button on it.
+export function saySoon(message) {
+  document.getElementById('app').inert = true;
+  setTimeout(say, 400, message);
+}
+
+// Asks before a new game takes the place of one that has been begun.
+export function askToGiveUp(goOn, begin) {
+  saySoon({
+    title: '放棄這一局？',
+    text: '開始新局後，\n現在這一局就不能繼續。',
+    buttons: [['繼續這一局', goOn], ['開始新局', begin]],
+  });
+}
+
 export const goHome = () => { window.location.href = '../'; };

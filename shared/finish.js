@@ -2,7 +2,7 @@
 // big show after the hardest level. A new rank is announced before the result.
 
 import { celebrate, prepareSound } from './celebration.js';
-import { goHome, say } from './dialog.js';
+import { goHome, say, saySoon } from './dialog.js';
 import { LEVEL_NAMES, TRIUMPH } from './levels.js';
 import { countFinished, highest, keepBest, timeText } from './records.js';
 import { isSoundOn, playSound } from './sounds.js';
@@ -30,11 +30,7 @@ function tell(rank, message) {
     say(message);
     return;
   }
-  const thank = () => {
-    document.getElementById('app').inert = true;
-    setTimeout(say, 400, message); // so that tapping twice does not press a button on it
-  };
-  say({ title: '捷報', text: '恭喜高升', rank, buttons: [['多謝！', thank]], look: `${message.look || ''} news` });
+  say({ title: '捷報', text: '恭喜高升', rank, buttons: [['多謝！', () => saySoon(message)]], look: `${message.look || ''} news` });
 }
 
 // The closing message, after the big show if there is one. Call this once, while handling the

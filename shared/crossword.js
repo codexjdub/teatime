@@ -2,7 +2,7 @@
 // 成語填字 with characters. In a puzzle, `numbers` are the squares that hold a number or a
 // character, and `sums` are the sums or idioms that go through them.
 
-import { goHome, isOpen, say } from './dialog.js';
+import { askToGiveUp, goHome, isOpen, say } from './dialog.js';
 import { finish } from './finish.js';
 import { best, timeText } from './records.js';
 import { shuffled } from './shuffle.js';
@@ -409,13 +409,14 @@ function newPuzzle(chosen) {
 
 function chooseLevel() {
   const isUnfinished = puzzle !== null && !isSolved();
+  const hasBegun = isUnfinished && tiles.some((tile) => tile.at !== null);
   running = false;
   const names = Object.keys(game.levels);
   const fastest = (name) => {
     const time = best(game.record(name));
     return time === null ? '' : `最快 ${timeText(time)}`;
   };
-  const buttons = names.map((name) => [game.levels[name].name, () => newPuzzle(name), fastest(name)]);
+  const buttons = names.map((name) => [game.levels[name].name, () => (hasBegun ? askToGiveUp(resume, () => newPuzzle(name)) : newPuzzle(name)), fastest(name)]);
   say({
     title: '選擇難度',
     text: isUnfinished ? '選擇後會開始新的一局。' : game.howTo,
