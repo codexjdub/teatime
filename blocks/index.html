@@ -32,14 +32,15 @@
       <div class="box" id="next-box">下一個<canvas id="next"></canvas></div>
       <div class="box" id="score-box">分數<b id="score">0</b><div class="best" id="best"><span>最高</span> <span id="best-score"></span></div>行數<b id="lines">0</b></div>
       <div class="tips" id="tips"><span>左右拖 = 移動</span><span>撳一下 = 轉</span><span>向下掃 = 落地</span></div>
-      <div class="pad" id="pad-left">
-        <button type="button" data-action="left"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8l8 8"/></svg>左</button>
-        <button type="button" data-action="right"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8l-8 8"/></svg>右</button>
+      <div id="reach">
+        <div id="stick">
+          <button type="button" data-action="left" aria-label="左"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8l8 8"/></svg></button>
+          <button type="button" data-action="right" aria-label="右"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8l-8 8"/></svg></button>
+          <span class="knob"></span>
+        </div>
       </div>
-      <div class="pad" id="pad-right">
-        <button type="button" data-action="drop"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6 10l6 6l6-6M5 21h14"/></svg>落地</button>
-        <button type="button" data-action="turn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.600-5.700M17.500 2v5h-5"/></svg>轉</button>
-      </div>
+      <button class="pad" id="drop" type="button" data-action="drop"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6 10l6 6l6-6M5 21h14"/></svg>落地</button>
+      <button class="pad" id="turn" type="button" data-action="turn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.600-5.700M17.500 2v5h-5"/></svg>轉</button>
       <canvas id="effects" aria-hidden="true"></canvas>
     </main>
   </div>

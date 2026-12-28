@@ -3,8 +3,8 @@
 // meet. shared/offline.js says when the new one takes over.
 
 // These two lines are written by tools/seal.mjs: the version, and a sum over all files but the pictures.
-const VERSION = 'v41';
-const SUM = '49d2bf6c38c03446d7acea0758fcd0a97d00b156bb16ce3705d73309a2248677';
+const VERSION = 'v42';
+const SUM = '0baaf7495b6674b4e4e4729a017b2ca6eb0538078a8fb46eb1810a61b6513bc5';
 const CACHE = `teatime-${VERSION}`;
 // The pictures of the jigsaw stay from one version to the next, as a picture never changes under the
 // same name. (Until v39 everything was kept under this one name.)
@@ -73,6 +73,7 @@ const FILES = [
   'blocks/game.js',
   'blocks/logic.js',
   'blocks/sounds.js',
+  'blocks/stick.js',
   'numbers/',
   'numbers/art.svg',
   'numbers/game.js',

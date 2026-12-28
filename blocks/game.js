@@ -3,6 +3,7 @@ import { best, keepBest } from '../shared/records.js';
 import { load, save } from '../shared/storage.js';
 import { COLUMNS, ROWS, SHAPES, drop, eachBlock, isResting, isValidGame, land, landingPiece, lower, move, newGame, turn } from './logic.js';
 import { makeEffects } from './effects.js';
+import { makeStick } from './stick.js';
 import { nextSoundMode, playSound, setSoundMode, soundMode, startMusic, stopMusic } from './sounds.js';
 
 const COLOURS = ['#5aa777', '#f0b955', '#8f7bb8', '#d9826b', '#63b0b8', '#6d8fc7', '#c9a26a'];
@@ -13,14 +14,13 @@ const SPEEDS = {
   medium: { fall: 600, settle: 650 },
   fast: { fall: 320, settle: 650 },
 };
-const HOLD_MS = 240; // before a held button starts repeating
-const REPEAT_MS = 75;
 const OVER_MS = 700; // before the message at the end of a game
-const HOW_TO = '左右拖，或撳「左」「右」：移動\n撳一下，或撳「轉」：轉方向\n向下掃，或撳「落地」：落到底';
+const THUMB = 118; // from the edge of the screen to where a thumb rests, about 22 mm
+const HOW_TO = '推搖桿，或左右拖：移動\n撳一下，或撳「轉」：轉方向\n向下掃，或撳「落地」：落到底';
 
 const $ = (id) => document.getElementById(id);
 const play = $('play');
-const pads = document.querySelectorAll('.pad button');
+const pads = document.querySelectorAll('.pad');
 const sound = $('sound');
 const effects = makeEffects($('effects'));
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -38,6 +38,7 @@ let nextCell = 18;
 let boardPen;
 let nextPen;
 
+const within = (value, low, high) => Math.max(low, Math.min(value, high));
 const withCommas = (score) => score.toLocaleString('en');
 const topScore = () => Math.max(toBeat, game.score);
 
@@ -98,44 +99,72 @@ function sizeCanvas(canvas, width, height) {
 }
 
 function put(element, place) {
-  for (const side of ['left', 'right', 'top', 'bottom', 'width']) {
+  for (const side of ['left', 'right', 'top', 'bottom', 'width', 'height']) {
     element.style[side] = side in place ? `${place[side]}px` : 'auto';
   }
 }
 
-// The left thumb moves and the right thumb drops and turns, so the buttons always sit at
-// the two lower edges: beside the board on a tablet, below it on a phone.
+// The left thumb has the joystick and the right thumb the buttons, where the thumbs of two hands
+// that hold the device come to rest: a little in from the edge and up from the corner, beside the
+// board on a tablet or a phone held sideways, and below it on an upright phone. The button to turn
+// is the larger one and the first to reach; the one to drop is further down.
 function layOut() {
   const width = play.clientWidth;
   const height = play.clientHeight;
   const border = 10;
+  const wide = width >= 560;
+  const bottomOf = (element) => element.offsetTop + element.offsetHeight;
+  // Puts something round or oval with its middle at this distance from an edge and from below.
+  const centre = (element, edge, across, up, w, h = w) => {
+    put(element, { [edge]: across - w / 2, bottom: up - h / 2, width: w, height: h });
+    element.style.setProperty('--size', `${h}px`);
+  };
   let left;
   let top;
-  let button;
-  const wide = width >= 560;
   $('best').hidden = toBeat === null;
   $('score-box').classList.toggle('long', !wide && topScore() >= 10000);
   if (wide) {
+    // On a phone held sideways the header lies over the two sides, so the board has all the height.
+    const header = document.querySelector('header');
+    const isOver = getComputedStyle(header).position === 'absolute';
     const roomForSides = width >= 700 ? 374 : 300;
-    cell = Math.floor(Math.min((height - 22) / ROWS, (width - roomForSides) / COLUMNS));
+    cell = Math.floor(Math.min((height - (isOver ? 14 : 22)) / ROWS, (width - roomForSides) / COLUMNS));
     left = (width - cell * COLUMNS - border) / 2;
     top = (height - cell * ROWS - border) / 2;
-    const side = left - 24;
-    const box = Math.min(150, side);
-    const boxGap = (side - box) / 2 + 12;
-    nextCell = Math.min(26, Math.floor((box - 16) / 4));
-    put($('score-box'), { left: boxGap, top, width: box });
-    put($('next-box'), { right: boxGap, top, width: box });
-    button = Math.min(104, (side - 10) / 2, height * 0.3);
-    const padGap = (side - button * 2 - 10) / 2 + 12;
-    const bottom = height < 420 ? 10 : Math.max(top, height * 0.13);
-    put($('pad-left'), { left: padGap, bottom });
-    put($('pad-right'), { right: padGap, bottom });
-    put($('tips'), { left: 12, top: height * 0.42, width: side });
     $('pause').before(sound);
     sound.style.cssText = '';
+    const beside = isOver ? sound.offsetLeft + sound.offsetWidth : 0; // two buttons, left of the score
+    const box = Math.min(150, left - 24 - beside);
+    const boxGap = (left - beside - box) / 2;
+    nextCell = Math.min(isOver ? 20 : 26, Math.floor((box - 16) / 4));
+    put($('score-box'), { left: beside + boxGap, top, width: box });
+    put($('next-box'), { right: (left - box) / 2, top: isOver ? header.offsetHeight + 2 : top, width: box });
+
+    const base = Math.min(168, left - 20, height * 0.38);
+    const turnSize = base * 0.8;
+    const dropSize = base * 0.6;
+    const between = (turnSize + dropSize) / 2 + 16;
+    const across = within(THUMB - play.getBoundingClientRect().left, base / 2 + 8, left - base / 2 - 8);
+    // The buttons stand aslant, or one above the other if there is no room for that.
+    const nearest = left - dropSize / 2 - between * 0.82 - 6; // to the board
+    const isAslant = nearest > turnSize / 2 + 8;
+    const acrossRight = isAslant ? Math.min(across, nearest) : across;
+    const apart = between * (isAslant ? 0.57 : 1); // how much lower the one to drop is
+    const under = bottomOf($('score-box'));
+    const up = Math.min(height * 0.36, height - under - base / 2 - 8);
+    const upRight = within(height * 0.36, apart + dropSize / 2 + 8, height - bottomOf($('next-box')) - turnSize / 2 - 8);
+    put($('reach'), { left: 0, top: under + 4, bottom: 0, width: left - 4 });
+    centre($('stick'), 'left', across, up, base);
+    centre($('turn'), 'right', acrossRight, upRight, turnSize);
+    centre($('drop'), 'right', acrossRight + (isAslant ? between * 0.82 : 0), upRight - apart, dropSize);
+
+    $('tips').hidden = false;
+    put($('tips'), { left: 6, top: 0, width: left - 12 });
+    const spare = height - up - base / 2 - under - $('tips').offsetHeight;
+    $('tips').style.top = `${under + spare / 2}px`;
+    $('tips').hidden = spare < 24;
   } else {
-    const below = 80;
+    const below = within(height * 0.16, 78, 110);
     const side = 86;
     cell = Math.floor(Math.min((height - below - 24) / ROWS, (width - side - 34) / COLUMNS));
     left = (width - (cell * COLUMNS + border + 10 + side)) / 2;
@@ -143,22 +172,28 @@ function layOut() {
     nextCell = 18;
     put($('next-box'), { left: left + cell * COLUMNS + 20, top, width: side });
     put($('score-box'), { left: left + cell * COLUMNS + 20, top: top + 92, width: side });
-    button = Math.min(88, (width - 56) / 4);
-    put($('pad-left'), { left: 10, bottom: 10 });
-    put($('pad-right'), { right: 10, bottom: 10 });
+    $('tips').hidden = true;
+
+    const bottom = top + cell * ROWS + border;
+    const free = height - bottom;
+    const up = Math.min(free / 2, 110);
+    const turnSize = Math.min(98, free - 10, width * 0.26);
+    const dropSize = turnSize * 0.76;
+    const aslant = Math.min(12, up - dropSize / 2 - 5, free - up - turnSize / 2 - 5);
+    const base = Math.min(176, width - turnSize - dropSize - 46);
+    put($('reach'), { left: 0, top: bottom, bottom: 0, width: base + 17 });
+    centre($('stick'), 'left', 10 + base / 2, up, base, Math.min(free - 10, 104));
+    centre($('turn'), 'right', 10 + turnSize / 2, up + aslant, turnSize);
+    centre($('drop'), 'right', 22 + turnSize + dropSize / 2, up - aslant, dropSize);
+
     // The header is full on a phone, so the sound button goes under the score.
     play.appendChild(sound);
-    const under = $('score-box').offsetTop + $('score-box').offsetHeight + 10;
-    const size = Math.max(40, Math.min(60, height - 84 - under));
+    const under = bottomOf($('score-box')) + 10;
+    const size = within(bottom - under, 34, 60);
     put(sound, { left: left + cell * COLUMNS + 20 + (side - size) / 2, top: under, width: size });
     sound.style.height = `${size}px`;
   }
   sound.classList.toggle('boxed', !wide);
-  $('tips').hidden = !wide || height < 560;
-  pads.forEach((pad) => {
-    pad.style.width = `${button}px`;
-    pad.style.height = `${wide ? Math.max(button, height > 600 ? 124 : 0) : 64}px`;
-  });
   put($('board'), { left, top });
   boardPen = sizeCanvas($('board'), cell * COLUMNS, cell * ROWS);
   nextPen = sizeCanvas($('next'), nextCell * 4, nextCell * 2);
@@ -178,6 +213,7 @@ function begin(fresh) {
   toBeat = best('blocks');
   fallen = rested = 0;
   finger = null;
+  letGo();
   cleared = game.lines;
   if (fresh) effects.stop();
   running = true;
@@ -279,7 +315,7 @@ function tick(now) {
 /* Fingers: drag sideways to move, tap to turn, drag down to lower, swipe down to drop. */
 
 play.addEventListener('pointerdown', (event) => {
-  if (finger || !running || event.target.closest('button')) return;
+  if (finger || !running || event.target.closest('button, #reach')) return;
   finger = { id: event.pointerId, x: event.clientX, y: event.clientY, start: event.timeStamp, way: '', steps: 0, trail: [event] };
   play.setPointerCapture(event.pointerId);
 });
@@ -318,30 +354,20 @@ play.addEventListener('pointercancel', () => { finger = null; });
 // Without this, the browser may ignore the first tap after a quick swipe.
 play.addEventListener('touchmove', (event) => event.preventDefault(), { passive: false });
 
-/* Buttons act as soon as they are touched. Left and right repeat while held. */
+/* Buttons act as soon as they are touched. */
 
 pads.forEach((button) => {
   const { action } = button.dataset;
-  let timer;
-  const release = () => {
-    clearTimeout(timer);
-    button.classList.remove('pressed');
-  };
   button.addEventListener('pointerdown', () => {
     button.classList.add('pressed');
     act(action);
-    if (action === 'left' || action === 'right') {
-      const again = () => {
-        act(action);
-        timer = setTimeout(again, REPEAT_MS);
-      };
-      timer = setTimeout(again, HOLD_MS);
-    }
   });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach((name) => button.addEventListener(name, release));
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((name) => button.addEventListener(name, () => button.classList.remove('pressed')));
   // Keyboards and screen readers send a click without a touch.
   button.addEventListener('click', (event) => { if (event.detail === 0) act(action); });
 });
+
+const letGo = makeStick($('reach'), $('stick'), act);
 
 const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'turn', ArrowDown: 'lower', ' ': 'drop' };
 document.addEventListener('keydown', (event) => {
