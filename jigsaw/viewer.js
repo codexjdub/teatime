@@ -10,9 +10,9 @@ const TAP_AGAIN_MS = 350; // a second tap within this time belongs to the first
 
 // Shows `image`, which glides there from `from`, its place on the screen until now. `words` are its
 // name and its painter, if any. `fine` is a promise of the same picture in more detail, which takes
-// its place once it is there, or of null. `done` is called while handling the touch that closes it;
-// the picture then takes LEAVE_MS to go.
-export function view({ image, from, words, fine, done }) {
+// its place once it is there, or of null. `leave` is what the button says that closes it. `done` is
+// called while handling that touch; the picture then takes LEAVE_MS to go.
+export function view({ image, from, words, fine, leave = '繼續', done }) {
   const viewer = document.createElement('div');
   viewer.className = 'viewer';
   viewer.tabIndex = -1;
@@ -20,9 +20,10 @@ export function view({ image, from, words, fine, done }) {
   viewer.setAttribute('aria-modal', 'true');
   viewer.setAttribute('aria-label', words.join('，') || '砌好嘅相片');
   viewer.innerHTML = '<div class="sight"></div><div class="bar"><div class="words"></div>'
-    + '<div><button type="button" class="closer"></button><button type="button" class="next">繼續</button></div></div>';
+    + '<div><button type="button" class="closer"></button><button type="button" class="next"></button></div></div>';
   const sight = viewer.querySelector('.sight');
   const closer = viewer.querySelector('.closer');
+  viewer.querySelector('.next').textContent = leave;
   words.forEach((word) => {
     viewer.querySelector('.words').appendChild(document.createElement('span')).textContent = word;
   });

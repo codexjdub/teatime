@@ -94,6 +94,7 @@ const FILES = [
   'jigsaw/logic.js',
   'jigsaw/photos.js',
   'jigsaw/pictures.js',
+  'jigsaw/seals.js',
   'jigsaw/unfinished.js',
   'jigsaw/viewer.js',
   'jigsaw/pictures/almond-small.jpg',

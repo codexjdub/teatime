@@ -7,6 +7,7 @@ import { load, save } from '../shared/storage.js';
 import { EDITION, KNOB, LEVELS, finishesLine, gridOf, makePuzzle, piecesIn, placedIn, sidesOf, take, trace } from './logic.js';
 import { addPhoto, isTall, keepPictures, loadFine, loadPicture, ownPhotos, removePhoto } from './photos.js';
 import { NATURE, PAINTINGS, VIEWS } from './pictures.js';
+import { seal, sealOf, unseal } from './seals.js';
 import { adopt, begunWith, forget, keep, unfinished } from './unfinished.js';
 import { view } from './viewer.js';
 
@@ -102,20 +103,28 @@ function pictureButton(name, address, label, isMarked) {
   button.setAttribute('aria-label', label);
   button.innerHTML = `<img alt="">${isMarked ? `<b>${BIN}</b>` : ''}`;
   button.firstChild.src = address;
-  button.addEventListener('click', () => (isMarked ? askToRemove(name, address) : choose(name)));
+  button.addEventListener('click', () => (isMarked ? askToRemove(name, address) : choose(name, button)));
   return button;
 }
 
-// How far the unfinished puzzle with this picture is, if there is `one`.
-function showProgress(button, one) {
-  const old = button.querySelector('i');
-  if (old) old.remove();
-  button.setAttribute('aria-label', button.dataset.label);
-  if (!one) return;
-  const placed = placedIn(one.puzzle);
-  const all = placed + one.puzzle.loose.length;
-  button.appendChild(document.createElement('i')).textContent = `${placed}/${all}`;
-  button.setAttribute('aria-label', `${button.dataset.label}，已經砌好 ${placed} 塊，共 ${all} 塊`);
+// Marks a picture with the seal of the level it was finished at, or null, and with how far its
+// unfinished puzzle is, if there is `one`.
+function mark(button, sealed, one) {
+  button.querySelectorAll('.seal, i').forEach((old) => old.remove());
+  let label = button.dataset.label;
+  if (sealed) {
+    const stamp = button.appendChild(document.createElement('strong'));
+    stamp.className = `seal ${sealed}`;
+    stamp.textContent = LEVELS[sealed].name;
+    label += `，${LEVELS[sealed].name}印`;
+  }
+  if (one) {
+    const placed = placedIn(one.puzzle);
+    const all = placed + one.puzzle.loose.length;
+    button.appendChild(document.createElement('i')).textContent = `${placed}/${all}`;
+    label += `，已經砌好 ${placed} 塊，共 ${all} 塊`;
+  }
+  button.setAttribute('aria-label', label);
 }
 
 // The address of the small picture, or undefined if the picture is gone
@@ -157,8 +166,14 @@ function drawAlbum() {
   $('remove').hidden = !own.length;
   $('remove').textContent = removing ? '唔刪除喇' : '刪除相片';
   $('album').querySelectorAll('[data-picture]').forEach((button) => {
-    showProgress(button, begun.find((one) => String(one.picture) === button.dataset.picture));
+    const { picture: name } = button.dataset;
+    const isAbove = $('begun').contains(button); // with another level under it
+    mark(button, isAbove || removing ? null : sealOf(name), begun.find((one) => String(one.picture) === name));
   });
+  const all = [...own.map(([number]) => number), ...Object.keys(COMES_WITH)];
+  const done = all.filter(sealOf).length;
+  $('count').hidden = !done || removing;
+  $('count').textContent = done < all.length ? `已砌好 ${done} 幅，共 ${all.length} 幅` : `${done} 幅全部砌好喇！`;
 }
 
 const showPlay = (isPlaying) => {
@@ -205,6 +220,7 @@ function askToRemove(number, address) {
   const remove = async () => {
     await removePhoto(number).catch(() => {});
     forget(number);
+    unseal(number);
     if (picture === number) puzzle = null;
     own = await ownPhotos();
     drawAlbum();
@@ -214,16 +230,48 @@ function askToRemove(number, address) {
   say({ title: '刪除呢幅相？', text: `遊戲入面會冇咗，\n${loss}原本嘅相片唔受影響。`, picture: smallCopy(address), buttons: [['保留', () => {}], ['刪除', remove]] });
 }
 
-async function choose(name) {
+// Shows a finished picture over the whole screen again. It comes from the album, where the upright
+// ones stand in the middle of their place.
+function enjoy(name, photo, button) {
+  const { left, top, width, height } = button.querySelector('img').getBoundingClientRect();
+  const wide = Math.min(width, height * photo.naturalWidth / photo.naturalHeight);
+  view({
+    image: photo,
+    from: { left: left + (width - wide) / 2, top, width: wide },
+    words: COMES_WITH[name] || [],
+    fine: loadFine(name),
+    leave: '返回',
+    done: () => setTimeout(() => { $('app').inert = false; }, 400), // tapping twice must not press a picture
+  });
+}
+
+// Offers what can be done with a finished picture. `goOn` leads back to the unfinished puzzle, if
+// it has one again.
+function offer(name, photo, button, goOn) {
+  const look = ['睇大圖', () => enjoy(name, photo, button)];
+  say({
+    title: nameOf(name),
+    text: `最高難度：${LEVELS[sealOf(name)].name}`,
+    picture: smallCopy(smallOf(name)),
+    buttons: goOn ? [['繼續砌', goOn], look] : [look, ['再砌一次', () => chooseLevel(name, photo, saySoon)]],
+    ways: [['揀另一幅相', () => {}]],
+    look: 'finished',
+  });
+}
+
+async function choose(name, button) {
   const waiting = setTimeout(() => $('album').classList.add('busy'), 300); // when it has to come from afar
   try {
     const photo = await loadPicture(name);
     const one = begunWith(name);
-    if (one && one.puzzle.isTall === isTall(photo)) {
+    const goOn = one && one.puzzle.isTall === isTall(photo) && (() => {
       takeUp(one, photo);
       store(); // it is the latest now
       resume();
-    } else chooseLevel(name, photo);
+    });
+    if (sealOf(name) && !$('begun').contains(button)) offer(name, photo, button, goOn);
+    else if (goOn) goOn();
+    else chooseLevel(name, photo);
   } catch (error) {
     say({ title: '開唔到呢幅相', text: typeof name === 'number' ? '請揀另一幅。' : '請駁返上網再試。', buttons: [['知道喇', () => {}]] });
   }
@@ -465,6 +513,7 @@ const recordOf = (key, edition = EDITION) => `jigsaw${edition === EDITION ? EDIT
 function complete(last) {
   running = false;
   const done = level;
+  seal(picture, done);
   forget(picture); // the puzzle itself stays until the picture has been admired
   finish({
     game: 'jigsaw',
@@ -647,7 +696,7 @@ function askToRestart(chosen) {
   });
 }
 
-function chooseLevel(name, photo) {
+function chooseLevel(name, photo, tell = say) {
   const playing = running;
   running = false;
   const names = Object.keys(LEVELS);
@@ -656,7 +705,7 @@ function chooseLevel(name, photo) {
     return `${piecesIn(key)} 塊${fastest === null ? '' : `，最快 ${timeText(fastest)}`}`;
   };
   const buttons = names.map((key) => [LEVELS[key].name, () => (playing && placedIn(puzzle) > 0 ? askToRestart(key) : newPuzzle(key, name, photo)), about(key)]);
-  say({ title: '選擇難度', text: playing ? '選擇後會開始新的一局。' : HOW_TO, buttons, ways: [playing ? ['繼續這一局', resume] : ['揀另一幅相', () => {}]], main: names.indexOf(level) });
+  tell({ title: '選擇難度', text: playing ? '選擇後會開始新的一局。' : HOW_TO, buttons, ways: [playing ? ['繼續這一局', resume] : ['揀另一幅相', () => {}]], main: names.indexOf(level) });
 }
 
 function pause() {
