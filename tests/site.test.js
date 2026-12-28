@@ -7,6 +7,7 @@ import { EDITION } from '../idioms/logic.js';
 import { EDITION as JIGSAW_EDITION } from '../jigsaw/logic.js';
 import { PREFIXES } from '../shared/records.js';
 import { VERSION } from '../shared/version.js';
+import { FILES, sealed } from '../tools/seal.mjs';
 
 const root = new URL('../', import.meta.url);
 
@@ -14,19 +15,15 @@ test('the version is only a number', () => {
   assert.match(VERSION, /^v\d+$/);
 });
 
-const worker = readFileSync(new URL('sw.js', root), 'utf8');
-
-test('a new version is fetched as a whole', () => {
-  assert.equal(worker.match(/const VERSION = '(.*?)'/)[1], VERSION);
+test('sw.js knows the version and the files it is made of', () => {
+  assert.ok(readFileSync(new URL('sw.js', root), 'utf8') === sealed(), 'sw.js is out of date: run node tools/seal.mjs');
 });
 
 test('every file of the games is kept for offline play', () => {
-  const list = worker.match(/const FILES = \[(.*?)\]/s)[1];
-  const kept = [...list.matchAll(/'(.*?)'/g)].map(([, file]) => file);
   const files = ['shared', 'festivals', 'blocks', 'numbers', 'sudoku', 'idioms', 'sayings', 'riddles', 'jigsaw', 'jigsaw/pictures', 'scores'].flatMap((folder) => readdirSync(new URL(folder, root), { withFileTypes: true })
     .filter((entry) => entry.isFile() && (folder !== 'jigsaw/pictures' || entry.name.endsWith('-small.jpg')))
     .map(({ name }) => `${folder}/${name}`));
-  for (const file of ['home.css', 'home.js', 'greeting.js', 'begun.js', ...files]) assert.ok(kept.includes(file.replace('index.html', '')), `${file} is missing from sw.js`);
+  for (const file of ['home.css', 'home.js', 'greeting.js', 'begun.js', ...files]) assert.ok(FILES.includes(file.replace('index.html', '')), `${file} is missing from sw.js`);
 });
 
 test('the greeting suits the time of day', () => {

@@ -2,12 +2,14 @@
 // is fetched as a whole while the one before is still in use, so that files of two versions never
 // meet. shared/offline.js says when the new one takes over.
 
-const VERSION = 'v40'; // the same as in shared/version.js
+// These two lines are written by tools/seal.mjs: the version, and a sum over all files but the pictures.
+const VERSION = 'v41';
+const SUM = '49d2bf6c38c03446d7acea0758fcd0a97d00b156bb16ce3705d73309a2248677';
 const CACHE = `teatime-${VERSION}`;
 // The pictures of the jigsaw stay from one version to the next, as a picture never changes under the
 // same name. (Until v39 everything was kept under this one name.)
 const PICTURES = 'teatime-v2';
-const FOLDER = 'jigsaw/pictures/';
+const isPicture = (address) => address.includes('jigsaw/pictures/');
 
 // Every file but the large pictures of the jigsaw, which its own page fetches.
 const FILES = [
@@ -178,20 +180,29 @@ const FILES = [
   'fonts/kai.woff2',
 ];
 
-async function keepFile(file) {
-  if (file.startsWith(FOLDER)) {
-    const pictures = await caches.open(PICTURES);
-    if (!(await pictures.match(file))) await pictures.add(file);
-    return;
-  }
-  // The version in the address gets the newest file past every copy kept on the way.
-  const response = await fetch(`${file}?${VERSION}`, { cache: 'no-cache' });
-  if (!response.ok) throw new Error(`${file} cannot be fetched`);
-  const headers = { 'Content-Type': response.headers.get('Content-Type') };
-  await (await caches.open(CACHE)).put(file, new Response(await response.blob(), { headers }));
+async function sumOf(bodies) {
+  const digest = await crypto.subtle.digest('SHA-256', await new Response(new Blob(bodies)).arrayBuffer());
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-self.addEventListener('install', (event) => event.waitUntil(Promise.all(FILES.map(keepFile))));
+async function keepAll() {
+  const pictures = await caches.open(PICTURES);
+  await Promise.all(FILES.filter(isPicture).map(async (file) => (await pictures.match(file)) || pictures.add(file)));
+
+  const files = FILES.filter((file) => !isPicture(file));
+  const responses = await Promise.all(files.map((file) => fetch(file, { cache: 'no-cache' })));
+  if (!responses.every(({ ok }) => ok)) throw new Error('A file is missing');
+  const bodies = await Promise.all(responses.map((response) => response.blob()));
+  // Just after an update the server may still give an old file. Then it is tried again at the next visit.
+  if (await sumOf(bodies) !== SUM) throw new Error('A file belongs to another version');
+  const cache = await caches.open(CACHE);
+  await Promise.all(files.map((file, i) => {
+    const headers = { 'Content-Type': responses[i].headers.get('Content-Type') };
+    return cache.put(file, new Response(bodies[i], { headers }));
+  }));
+}
+
+self.addEventListener('install', (event) => event.waitUntil(keepAll()));
 
 self.addEventListener('message', (event) => {
   if (event.data === 'take over') self.skipWaiting();
@@ -202,7 +213,7 @@ async function tidyUp() {
   const old = (await caches.keys()).filter((name) => name.startsWith('teatime-') && name !== CACHE && name !== PICTURES);
   await Promise.all(old.map((name) => caches.delete(name)));
   const pictures = await caches.open(PICTURES);
-  const others = (await pictures.keys()).filter(({ url }) => !url.includes(FOLDER));
+  const others = (await pictures.keys()).filter(({ url }) => !isPicture(url));
   await Promise.all(others.map((request) => pictures.delete(request)));
 }
 
@@ -210,12 +221,11 @@ self.addEventListener('activate', (event) => event.waitUntil(tidyUp().then(() =>
 
 async function respond(event) {
   const { request } = event;
-  const isPicture = request.url.includes(FOLDER);
-  const cache = await caches.open(isPicture ? PICTURES : CACHE);
+  const cache = await caches.open(isPicture(request.url) ? PICTURES : CACHE);
   const saved = await cache.match(request, { ignoreSearch: true });
   if (saved) return saved;
   const response = await fetch(request);
-  if (isPicture && response.ok) event.waitUntil(cache.put(request, response.clone()));
+  if (isPicture(request.url) && response.ok) event.waitUntil(cache.put(request, response.clone()));
   return response;
 }
 

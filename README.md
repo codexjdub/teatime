@@ -51,15 +51,15 @@ npm test
 - `fonts/`, `shared/kai.css`: the brush font, cut down to the characters in the three lists and the wishes, and its licence
 - `shared/records.js`: the best score, the fastest times and the number of finished games, kept on the device
 - `shared/levels.js`: the names of the levels
-- `shared/version.js`: the version shown on the home page and in messages; change it with every update, there and in `sw.js`
+- `shared/version.js`: the version shown on the home page and in messages; change it with every update, and then run `node tools/seal.mjs`
 - `blocks/effects.js`: the gold shine when rows clear, and the sparkles for four at once
 - `blocks/sounds.js`: the sound effects and music, made without any sound files
 - `shared/puzzle.css`, `shared/finish.js`, `shared/celebration.js`: what the puzzles share: their squares and tools, the closing message, the notice of a new rank, and the show after the hardest level
 - `shared/sounds.js`: the wooden sounds of the puzzles, and the button that turns them off
 - `shared/speech.js`: reads Cantonese aloud, for 廣東俗語 and 猜燈謎
-- `sw.js`, `shared/offline.js`: keep every page on the device, so that it opens at once, also offline. A new version is fetched as a whole while the old one is in use, and takes over when the home page opens again. A new picture for the jigsaw needs a new name, as those that were fetched stay
+- `sw.js`, `shared/offline.js`: keep every page on the device, so that it opens at once, also offline. A new version is fetched as a whole while the old one is in use, and takes over when the home page opens again. `tools/seal.mjs` writes its number and a sum of all its files into `sw.js`, which refuses a version with a file that does not belong to it. A new picture for the jigsaw needs a new name, as those that were fetched stay
 
-To add a game, give it a folder with its picture, add a button to `index.html`, a line to `begun.js` and a card to `scores/scores.js`, and list its files in `sw.js`.
+To add a game, give it a folder with its picture, add a button to `index.html`, a line to `begun.js` and a card to `scores/scores.js`, list its files in `sw.js`, and run `node tools/seal.mjs`.
 
 ## Adding idioms
 
