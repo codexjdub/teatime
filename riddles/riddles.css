@@ -1,0 +1,349 @@
+/* 猜燈謎: a lantern in the night, with the answers below. --w, the lantern's width, is set by game.js;
+   --tile is the size of a loose character, and --per-row how many of them stand in a row. */
+
+#play {
+  --tile: 50px;
+  position: relative;
+  background: #17133f linear-gradient(#17133f, #2e2360 55%, #6b3a6b);
+  color: #fff;
+  overflow: hidden;
+  touch-action: manipulation;
+  text-align: center;
+}
+
+/* The stars */
+#play::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='380'%3E%3Cg fill='%23fff6d8'%3E%3Ccircle cx='34' cy='58' r='1.8' opacity='.8'/%3E%3Ccircle cx='96' cy='22' r='1.2' opacity='.6'/%3E%3Ccircle cx='158' cy='104' r='1.4' opacity='.5'/%3E%3Ccircle cx='226' cy='40' r='1.6' opacity='.7'/%3E%3Ccircle cx='302' cy='84' r='1.1' opacity='.6'/%3E%3Ccircle cx='372' cy='30' r='1.9' opacity='.8'/%3E%3Ccircle cx='402' cy='148' r='1.3' opacity='.5'/%3E%3Ccircle cx='18' cy='172' r='1.3' opacity='.6'/%3E%3Ccircle cx='82' cy='236' r='1.8' opacity='.5'/%3E%3Ccircle cx='190' cy='214' r='1.2' opacity='.6'/%3E%3Ccircle cx='268' cy='262' r='1.7' opacity='.6'/%3E%3Ccircle cx='348' cy='232' r='1.2' opacity='.7'/%3E%3Ccircle cx='46' cy='326' r='1.5' opacity='.6'/%3E%3Ccircle cx='136' cy='350' r='1.2' opacity='.5'/%3E%3Ccircle cx='232' cy='332' r='1.4' opacity='.6'/%3E%3Ccircle cx='318' cy='356' r='1.8' opacity='.5'/%3E%3Ccircle cx='396' cy='310' r='1.3' opacity='.7'/%3E%3C/g%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 4px 6px 0;
+}
+
+.lantern {
+  position: relative;
+  flex: none;
+  width: var(--w);
+  height: calc(var(--w) * 0.88);
+}
+
+.lantern svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.glow {
+  fill: #ffbe55;
+  opacity: 0.09;
+  transition: opacity 0.6s;
+}
+
+.inner { stop-color: #ffb45c; }
+.middle { stop-color: #ee5a3a; }
+.outer { stop-color: #c4241b; }
+
+.lit .glow { opacity: 0.2; }
+.lit .inner { stop-color: #fff0a8; }
+.lit .middle { stop-color: #ff8a3d; }
+.lit .outer { stop-color: #e63a22; }
+
+/* The slip of paper with the riddle; logic.js knows how much it holds. */
+#riddle {
+  position: absolute;
+  top: 13.5%;
+  left: 15%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 70%;
+  height: 68%;
+  border: calc(var(--w) * 0.007) solid #e0ab45;
+  border-radius: calc(var(--w) * 0.025);
+  background: linear-gradient(#fffaec, #ffecc2);
+  color: #7a1a14;
+  font: 500 calc(var(--w) * var(--size))/1.28 Kai, "Kaiti TC", BiauKai, DFKai-SB, serif;
+}
+
+#riddle p {
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* A mark at the end of a line hardly counts, so that the words stand in the middle. */
+#riddle .mark {
+  margin-right: -0.5em;
+}
+
+.panel {
+  position: relative;
+  flex: none;
+  padding: 0 12px 12px;
+}
+
+.hint {
+  margin: 4px 0 8px;
+  color: #ffe9a3;
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+/* The answers to choose from */
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 9px;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.choices button,
+.boxes button,
+.loose button {
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 0 #b7aede;
+  color: var(--blue);
+  font: 500 32px/1.1 Kai, "Kaiti TC", BiauKai, DFKai-SB, serif;
+  white-space: nowrap;
+}
+
+.choices button {
+  height: 56px;
+}
+
+.choices button:disabled {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+  color: #cbbfea;
+  cursor: default;
+}
+
+.choices button.right,
+.boxes button.right {
+  background: #dcefe2;
+  box-shadow: 0 0 0 3px #57b884;
+  color: #1c6b41;
+}
+
+.choices button.right {
+  animation: right 0.35s ease-out;
+}
+
+@keyframes right {
+  40% { transform: scale(1.07); }
+}
+
+/* Spelling: the boxes of the answer, and the loose characters */
+.boxes,
+.loose {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.boxes button {
+  width: calc(var(--tile) + 6px);
+  height: calc(var(--tile) + 6px);
+  margin: 0 4px;
+  font-size: calc(var(--tile) * 0.8);
+}
+
+.boxes button:disabled:not(.right) {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 2.5px #ffdf8a;
+  cursor: default;
+}
+
+.loose {
+  align-content: center;
+  width: calc((var(--tile) + 8px) * var(--per-row));
+  max-width: 100%;
+  height: calc(var(--tile) * 2 + 30px);
+  margin: 0 auto;
+}
+
+.loose button {
+  width: var(--tile);
+  height: var(--tile);
+  margin: 4px;
+  border-radius: 11px;
+  font-size: calc(var(--tile) * 0.72);
+}
+
+.loose button.placed {
+  visibility: hidden;
+}
+
+.loose button.wrong {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+  color: #a99cd0;
+  cursor: default;
+}
+
+/* The answer explained. It keeps its place among the choices while there is nothing to tell yet,
+   and takes that of the loose characters. */
+.tell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 640px;
+  height: 92px;
+  margin: 10px auto 0;
+  padding: 0 10px;
+  border-radius: 14px;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.answered .tell {
+  background: var(--paper);
+}
+
+.spelling .tell {
+  height: calc(var(--tile) * 2 + 20px);
+}
+
+.tell b {
+  color: #1c6b41;
+  font-size: 21px;
+}
+
+.tell b.told {
+  color: #a3241b;
+}
+
+.onward {
+  display: flex;
+  justify-content: center;
+  height: 52px;
+  margin-top: 10px;
+}
+
+.onward button {
+  height: 100%;
+  margin: 0 6px;
+  padding: 0 20px;
+  border: 2px solid #ffdf8a;
+  border-radius: 17px;
+  background: rgba(23, 19, 63, 0.5);
+  color: #ffe9a3;
+  font-size: 21px;
+  white-space: nowrap;
+}
+
+#next {
+  min-width: 130px;
+  background: #ffdf8a;
+  color: #7a1a14;
+}
+
+#read {
+  display: flex;
+  align-items: center;
+  padding: 0 18px 0 14px;
+}
+
+#read .icon {
+  margin-right: 7px;
+}
+
+#read.reading {
+  background: #dcefe2;
+  color: #1c6b41;
+}
+
+@media (max-width: 389px) {
+  #play { --tile: 46px; }
+}
+
+/* Lower phones: the lantern makes room for the explanation only when there is one. */
+@media (max-width: 599px) and (max-height: 620px) and (orientation: portrait) {
+  #play { --tile: 42px; }
+  .tell { display: none; height: 84px; margin-top: 8px; }
+  .answered .tell { display: flex; }
+  .hint { margin: 0 0 4px; font-size: 18px; }
+  .loose { height: calc(var(--tile) * 2 + 24px); }
+  .spelling .tell { height: calc(var(--tile) * 2 + 16px); }
+  .choices button { height: 50px; }
+  .onward { height: 44px; margin-top: 6px; }
+  .onward button { font-size: 19px; }
+  .panel { padding-bottom: 8px; }
+}
+
+/* The smallest phones */
+@media (max-width: 374px) {
+  #play { --tile: 40px; }
+  .panel { padding: 0 8px 8px; }
+  .choices button { font-size: 29px; }
+  .tell { font-size: 17px; }
+  .tell b { font-size: 19px; }
+}
+
+@media (min-width: 700px) and (min-height: 600px) {
+  #play { --tile: 78px; }
+  .area { margin: 10px 20px 0; }
+  .panel { padding: 0 24px 26px; }
+  .hint { margin: 8px 0 14px; font-size: 28px; }
+  .choices { grid-gap: 14px; }
+  .choices button { height: 82px; border-radius: 18px; font-size: 46px; }
+  .boxes button { margin: 0 6px; }
+  .loose { height: calc(var(--tile) * 2 + 44px); width: calc((var(--tile) + 12px) * var(--per-row)); }
+  .loose button { margin: 6px; border-radius: 16px; }
+  .tell { height: 134px; margin-top: 18px; padding: 0 20px; border-radius: 18px; font-size: 26px; }
+  .tell b { font-size: 30px; }
+  .spelling .tell { height: calc(var(--tile) * 2 + 26px); }
+  .onward { height: 68px; margin-top: 18px; }
+  .onward button { margin: 0 9px; padding: 0 30px; border-radius: 20px; font-size: 28px; }
+  #next { min-width: 200px; }
+  #read { padding: 0 28px 0 24px; }
+  #read .icon { width: 34px; height: 34px; margin-right: 10px; }
+}
+
+/* Held sideways: the answers stand beside the lantern. */
+@media (orientation: landscape) {
+  .area { margin: 4px 0 4px 10px; }
+  .panel { display: flex; flex-direction: column; justify-content: center; width: 50%; padding-bottom: 0; }
+}
+
+@media (orientation: landscape) and (min-width: 700px) and (min-height: 600px) {
+  #play { --tile: 68px; }
+}
+
+/* A phone held sideways */
+@media (orientation: landscape) and (max-height: 420px) {
+  #play { --tile: 42px; }
+  .hint { margin: 0 0 6px; font-size: 18px; }
+  .choices { grid-gap: 7px; }
+  .choices button { height: 46px; font-size: 28px; }
+  .loose { height: calc(var(--tile) * 2 + 24px); }
+  .loose button { margin: 3px 4px; }
+  .tell { height: 76px; margin-top: 8px; font-size: 16px; }
+  .tell b { font-size: 18px; }
+  .spelling .tell { height: calc(var(--tile) * 2 + 16px); }
+  .onward { height: 42px; margin-top: 8px; }
+  .onward button { font-size: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow { transition: none; }
+  .choices button.right { animation: none; }
+}

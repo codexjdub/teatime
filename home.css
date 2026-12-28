@@ -308,8 +308,12 @@ footer .version {
   .game { padding: 12px 10px; }
 }
 
+@media (max-width: 599px) and (max-height: 739px) {
+  .game { padding: 4px 10px; }
+}
+
 /* Lower phones */
-@media (max-height: 600px) {
+@media (max-height: 600px), (max-width: 599px) and (max-height: 680px) {
   .sky { padding: 7px 0; }
   .greeting { margin-top: 0; font-size: 19px; }
   .game { padding: 3px 10px; border-radius: 16px; }
@@ -319,6 +323,13 @@ footer .version {
   footer { padding: 3px 10px 8px; }
   .scores { padding: 4px 20px; font-size: 18px; }
   footer .version { padding: 19px 14px 9px; font-size: 14px; }
+}
+
+@media (max-width: 599px) and (max-height: 600px) {
+  h1 { font-size: 30px; }
+  nav { grid-gap: 5px; }
+  .game { padding: 1px 10px; }
+  .about { line-height: 1.2; }
 }
 
 /* The card and the choice on lower screens */
@@ -344,6 +355,13 @@ footer .version {
   .scores { padding: 2px 18px; font-size: 17px; }
 }
 
+@media (max-width: 374px) and (max-height: 500px) {
+  h1 { font-size: 26px; }
+  nav { grid-gap: 4px; }
+  .game { padding: 1px 8px; }
+  .art { width: 72px; height: 36px; }
+}
+
 /* Two in a row when there is room beside each other; the last of an odd number in the middle */
 @media (min-width: 900px), (min-width: 560px) and (max-height: 420px) {
   nav { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; }
@@ -356,6 +374,12 @@ footer .version {
   .greeting { margin-left: 14px; }
   footer { padding: 0 10px 4px; }
   .scores { padding: 2px 18px; font-size: 17px; }
+}
+
+@media (max-height: 374px) {
+  .sky { padding: 2px 0 4px; }
+  nav { grid-gap: 5px; padding-top: 7px; }
+  .game { padding: 0 10px; }
 }
 
 @media (min-width: 700px) and (min-height: 600px) {
@@ -372,11 +396,24 @@ footer .version {
   footer .version { right: 8px; bottom: 8px; }
 }
 
+/* Tablets held upright, from the lowest */
+@media (min-width: 700px) and (min-height: 600px) and (max-height: 1049px) {
+  .game { padding: 5px 22px; }
+  .art { width: 140px; height: 70px; }
+  .name { font-size: 33px; }
+  .about { font-size: 20px; }
+}
+
 @media (min-width: 700px) and (min-height: 1000px) {
-  .game { padding: 10px 22px; }
+  .game { padding: 7px 22px; }
 }
 
 @media (min-width: 700px) and (min-height: 1100px) {
+  nav { grid-gap: 14px; }
+  .game { padding: 10px 22px; }
+}
+
+@media (min-width: 700px) and (min-height: 1165px) {
   nav { grid-gap: 16px; }
   .game { padding: 14px 22px; }
 }
@@ -392,10 +429,22 @@ footer .version {
   .about { font-size: 19px; }
 }
 
+@media (min-width: 900px) and (min-height: 600px) and (max-height: 859px) {
+  .game { padding: 13px 16px; }
+}
+
+@media (min-width: 900px) and (min-height: 600px) and (max-height: 769px) {
+  .game { padding: 8px 16px; }
+}
+
 /* A low laptop window */
 @media (min-width: 900px) and (min-height: 600px) and (max-height: 700px) {
   .sky { padding: 14px 0; }
   nav { grid-gap: 14px; padding-top: 14px; }
+  .game { padding: 6px 16px; }
+  .art { width: 120px; height: 60px; }
+  .name { font-size: 28px; }
+  .about { font-size: 17px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

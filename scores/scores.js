@@ -8,6 +8,7 @@ const PUZZLES = [
   { game: 'sudoku', title: '數獨', label: '最快', show: timeText },
   { game: 'idioms', title: '成語填字', label: '最快', show: timeText },
   { game: 'sayings', title: '廣東俗語', label: '最佳', show: (count) => `${count} 題` },
+  { game: 'riddles', title: '猜燈謎', label: '最佳', show: (count) => `${count} 個` },
   { game: 'jigsaw', title: '相片拼圖', label: '最快', show: timeText },
 ];
 

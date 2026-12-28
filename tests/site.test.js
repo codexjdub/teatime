@@ -17,7 +17,7 @@ test('the version is only a number', () => {
 test('every file of the games is kept for offline play', () => {
   const list = readFileSync(new URL('sw.js', root), 'utf8').match(/const FILES = \[(.*?)\]/s)[1];
   const kept = [...list.matchAll(/'(.*?)'/g)].map(([, file]) => file);
-  const files = ['shared', 'festivals', 'blocks', 'numbers', 'sudoku', 'idioms', 'sayings', 'jigsaw', 'jigsaw/pictures', 'scores'].flatMap((folder) => readdirSync(new URL(folder, root), { withFileTypes: true })
+  const files = ['shared', 'festivals', 'blocks', 'numbers', 'sudoku', 'idioms', 'sayings', 'riddles', 'jigsaw', 'jigsaw/pictures', 'scores'].flatMap((folder) => readdirSync(new URL(folder, root), { withFileTypes: true })
     .filter((entry) => entry.isFile() && (folder !== 'jigsaw/pictures' || entry.name.endsWith('-small.jpg')))
     .map(({ name }) => `${folder}/${name}`));
   for (const file of ['home.css', 'home.js', 'greeting.js', ...files]) assert.ok(kept.includes(file.replace('index.html', '')), `${file} is missing from sw.js`);

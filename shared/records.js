@@ -13,7 +13,7 @@ export function best(name) {
 // In the puzzle games, the level's best result is kept under one of these and the level. The
 // sums came first and have nothing in front; the idioms and the jigsaw have their edition, see
 // their logic.js.
-export const PREFIXES = { numbers: '', sudoku: 'sudoku-', idioms: 'idioms2-', sayings: 'sayings-', jigsaw: 'jigsaw2-' };
+export const PREFIXES = { numbers: '', sudoku: 'sudoku-', idioms: 'idioms2-', sayings: 'sayings-', riddles: 'riddles-', jigsaw: 'jigsaw2-' };
 const EARLIER = ['jigsaw-']; // easier than now, but a rank that was reached there stays
 
 // The last of `levels` that was finished in any puzzle game, or null if there is none yet.
@@ -31,7 +31,7 @@ export function keepBest(name, value, lowest = false) {
   return { before, beaten: better && before !== null };
 }
 
-// How many games of 'numbers', 'sudoku', 'idioms', 'sayings' or 'jigsaw' were finished. Counting began
+// How many games of 'numbers', 'sudoku', 'idioms', 'sayings', 'riddles' or 'jigsaw' were finished. Counting began
 // with v23, so there can be a best result without any.
 export function finished(game) {
   const count = (load('finished') || {})[game];

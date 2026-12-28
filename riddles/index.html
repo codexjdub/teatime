@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>猜燈謎 · 歎吓茶</title>
+  <meta name="description" content="燈籠上嘅謎語，你估係乜？">
+  <meta name="theme-color" content="#dcd9e6">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="歎吓茶">
+  <link rel="stylesheet" href="../shared/style.css">
+  <link rel="stylesheet" href="../shared/puzzle.css">
+  <link rel="stylesheet" href="../shared/kai.css">
+  <link rel="stylesheet" href="riddles.css">
+  <link rel="preload" href="../fonts/kai.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+  <div class="app" id="app">
+    <header>
+      <a class="round" href="../" aria-label="返回主頁"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5M6 10v9.5h4.500V14h3v5.500H18V10"/></svg></a>
+      <h1>猜燈謎</h1>
+      <button class="level" id="level" type="button" aria-label="選擇難度"></button>
+      <span class="clock" id="progress"></span>
+      <button class="round" id="sound" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+      <button class="round" id="pause" type="button" aria-label="暫停"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg></button>
+    </header>
+    <main class="paper" id="play">
+      <div class="area" id="area">
+        <div class="lantern" id="lantern">
+          <svg viewBox="0 0 400 352" aria-hidden="true">
+            <defs><radialGradient id="paper" cy=".55" r=".62"><stop class="inner"/><stop class="middle" offset=".6"/><stop class="outer" offset="1"/></radialGradient></defs>
+            <g class="glow"><ellipse cx="200" cy="168" rx="262" ry="226"/><ellipse cx="200" cy="168" rx="230" ry="196"/></g>
+            <path d="M200 6V-900" stroke="#e7b64a" stroke-width="4"/>
+            <rect x="126" y="4" width="148" height="26" rx="7" fill="#e7b64a"/><rect x="126" y="304" width="148" height="24" rx="7" fill="#e7b64a"/>
+            <rect x="6" y="24" width="388" height="286" rx="122" fill="url(#paper)"/>
+            <path d="M92 32Q14 167 92 302M308 32q78 135 0 270" fill="none" stroke="#ffe08a" stroke-opacity=".4" stroke-width="3"/>
+            <path d="M176 330v14M200 330v20M224 330v14" stroke="#ffcf5a" stroke-width="6" stroke-linecap="round"/>
+          </svg>
+          <h2 id="riddle"></h2>
+        </div>
+      </div>
+      <div class="panel">
+        <p class="hint" id="hint"></p>
+        <div class="choices" id="choices"></div>
+        <div class="boxes" id="boxes" hidden></div>
+        <div class="loose" id="loose" hidden></div>
+        <p class="tell" id="tell" aria-live="polite"><b id="verdict"></b><span id="why"></span></p>
+        <div class="onward">
+          <button type="button" id="read" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>讀出嚟</button>
+          <button type="button" id="show" hidden>睇答案</button>
+          <button type="button" id="next" hidden></button>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="game.js"></script>
+  <script type="module" src="../shared/offline.js"></script>
+</body>
+</html>
